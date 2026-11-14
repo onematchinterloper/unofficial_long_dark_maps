@@ -27,7 +27,7 @@ export default function AboutPage() {
             <li>
               <strong>HokuOwl</strong> — creator of the updated region maps sourced from the{' '}
               <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3255435617" target="_blank" rel="noreferrer">
-                Updated Region Maps [2025] Steam Community guide
+                Updated Region Maps [2026] Steam Community guide
               </a>.
             </li>
             <li>

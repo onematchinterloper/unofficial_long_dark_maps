@@ -36,16 +36,16 @@
     "pleasant-valley": {
       "title": "Pleasant Valley",
       "map": {
-        "pilgrim": "https://images.steamusercontent.com/ugc/9495851414846658845/BF9179F621AD5200996B7A4EE8F3BD7309B37470/",
-        "interloper": "https://images.steamusercontent.com/ugc/17407195001097129457/5D4565517DAE352E7A400A381BD9FE14DF5E54C9/",
+        "pilgrim": "https://images.steamusercontent.com/ugc/16414322499884413794/9D7CE5B6F6446D85DC4F0AA87F5A9F2A8B5F6118/",
+        "interloper": "https://images.steamusercontent.com/ugc/15105071912622724818/4292D2F43FB1CEE290B565670DDD3FD6E44B35A2/",
         "topographic": "https://i.imgur.com/vsXYHek.jpg"
       }
     },
     "desolation-point": {
       "title": "Desolation Point",
       "map": {
-        "pilgrim": "https://images.steamusercontent.com/ugc/16057301526255972814/3A4FB4945D272F27EEBCEAFF483C452374C935CE/",
-        "interloper": "https://images.steamusercontent.com/ugc/17555198380887569827/EBDC7B329B52AF9B8F6F0A907F90EAAFFB8ED230/",
+        "pilgrim": "https://images.steamusercontent.com/ugc/18237935633100530290/B5C4D81301DDE097403A8E3D143D310D3AB903EF/",
+        "interloper": "https://images.steamusercontent.com/ugc/10255661230747189473/F7044BD6A2270874C98E66E2B6884F1126980670/",
         "topographic": "https://i.imgur.com/BJ5j1WR.jpg"
       },
       "locations": {
@@ -134,8 +134,8 @@
     "bleak-inlet": {
       "title": "Bleak Inlet",
       "map": {
-        "pilgrim": "https://images.steamusercontent.com/ugc/15963475340427975657/8F8932D34BDB1AEECBD81F0DF0D4FF0A8F9B895F/",
-        "interloper": "https://images.steamusercontent.com/ugc/12747202571525077315/F6C8FEC4B25C2DCD7FF82D5D8E0DC38C35D43C68/"
+        "pilgrim": "https://images.steamusercontent.com/ugc/16557922079259863220/8B3A8FCEF85CE29E40EAE8B248CC0B5984B0C17D/",
+        "interloper": "https://images.steamusercontent.com/ugc/12029015630374169102/22B530B0AD9AD2BF7949BD79D0C1A12194309DBB/"
       }
     },
     "ash-canyon": {
@@ -305,7 +305,7 @@
       "title": "Keeper's Pass",
       "map": {
         "pilgrim": "https://images.steamusercontent.com/ugc/15159145128947408591/484B84DD777B5E0742837BB86857EAA524315342/",
-        "interloper": "https://images.steamusercontent.com/ugc/15159145128947408591/484B84DD777B5E0742837BB86857EAA524315342/"
+        "interloper": "https://images.steamusercontent.com/ugc/16055965560201475697/BF5677731E7CEA8A282819D01C96AB5486A6E478/"
       },
       "locations": {
         "ice-cave-n-to-s": {
