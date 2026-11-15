@@ -1498,8 +1498,13 @@ body {
 /* Phones & small tablets: full-width map + slide-out nav */
 @media (max-width: 1023px) {
   .tldLayout--narrow {
-    display: block;
-    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .tldLayout--narrow .tldTopBar {
+    flex: 0 0 auto;
   }
 
   .tldLayout--narrow .tldMenu {
@@ -1546,7 +1551,8 @@ body {
   }
 
   .tldLayout--narrow .tldMain {
-    height: 100dvh;
+    flex: 1 1 0;
+    height: auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
