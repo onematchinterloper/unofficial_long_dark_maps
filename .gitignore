@@ -8,3 +8,6 @@ dist/
 .vite/
 fe/test-results/
 fe/playwright-report/
+
+# Generated before development and production builds.
+fe/public/sitemap.xml

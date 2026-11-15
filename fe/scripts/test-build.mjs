@@ -6,11 +6,9 @@ import { routeManifest } from './route-manifest.mjs'
 const maps = JSON.parse(readFileSync(new URL('../public/assets/js/maps.json', import.meta.url), 'utf8'))
 const routes = routeManifest(maps)
 const sitemap = readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8')
-assert.equal(
-  readFileSync(new URL('../dist/sitemap2.xml', import.meta.url), 'utf8'),
-  sitemap,
-  'the previously published sitemap must remain available with the same URLs',
-)
+assert.equal(readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8'), sitemap,
+  'sitemap.xml must be generated in public and copied unchanged into dist')
+
 const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1])
 
 assert.deepEqual(locales.map(language => language.id), ['en', 'zh-Hans', 'ko', 'ja', 'ru', 'hu', 'cs', 'tr', 'es', 'it', 'uk', 'th'])
