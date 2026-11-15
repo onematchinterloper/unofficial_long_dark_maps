@@ -1,3 +1,4 @@
+import { locales } from './localization.mjs'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import MapPage from './MapPage'
 import { canonicalPath } from './canonical-path.mjs'
@@ -12,6 +13,11 @@ export function App() {
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route path="/" element={<LegacyRedirect />} />
+        {locales.filter(language => language.prefix).flatMap(({ id, prefix }) => [
+          <Route key={`${id}-root`} path={prefix} element={<Navigate to={`${prefix}/maps`} replace />} />,
+          ...['/maps', '/maps/region/:regionId', '/maps/region/:regionId/:locationId', '/starting-locations', '/starting-locations/:modeId/:regionId', '/starting-locations/:modeId/:regionId/:locationId', '/about'].map(path =>
+            <Route key={`${id}${path}`} path={`${prefix}${path}`} element={<MapPage />} />),
+        ])}
         <Route path="/maps" element={<MapPage />} />
         <Route path="/maps/region/:regionId" element={<MapPage />} />
         <Route path="/maps/region/:regionId/:locationId" element={<MapPage />} />

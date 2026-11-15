@@ -1,3 +1,4 @@
+import { locales } from '../src/localization.mjs'
 import { canonicalPath, startingRegions } from '../src/canonical-path.mjs'
 
 export function routeManifest(maps) {
@@ -52,5 +53,15 @@ export function routeManifest(maps) {
     }
   }
 
-  return routes.map(route => ({ ...route, canonicalPath: canonicalPath(route.path) }))
+  const englishRoutes = routes.map(route => ({ ...route, canonicalPath: canonicalPath(route.path) }))
+  const translatedRoutes = locales.filter(language => language.prefix).flatMap(({ id, prefix }) =>
+    englishRoutes.filter(route => route.path === route.canonicalPath).map(route => ({
+      ...route, path: `${prefix}${route.path}`, filePath: `${prefix}${route.filePath}`,
+      canonicalPath: `${prefix}${route.canonicalPath}`, locale: id,
+    })))
+  const languageRoots = locales.filter(language => language.prefix).map(({ id, prefix }) => ({
+    path: `${prefix}/`, filePath: `${prefix}/`, canonicalPath: `${prefix}/maps/`,
+    segments: [], title: 'Unofficial Long Dark Maps', pageType: 'home', locale: id,
+  }))
+  return [...englishRoutes, ...translatedRoutes, ...languageRoots]
 }

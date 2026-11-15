@@ -1,3 +1,4 @@
+import { locales, localePacks, directionPacks, localizedPath, unlocalizedPath, localeFromPath } from '../src/localization.mjs'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { routeManifest } from './route-manifest.mjs'
@@ -12,13 +13,13 @@ assert.equal(
 )
 const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1])
 
-assert.equal(routes.length, 141, 'expected app routes, starting-location routes, legacy aliases, and map routes')
+assert.equal(routes.length, 361, 'expected app routes, starting-location routes, legacy aliases, and map routes')
 assert.equal(new Set(routes.map(route => route.path)).size, routes.length, 'route paths must be unique')
 for (const path of ['/maps/', '/maps/region/ash-canyon/', '/starting-locations/', '/starting-locations/misery/pleasant-valley/', '/starting-locations/interloper/ash-canyon/']) {
   assert.ok(routes.some(route => route.path === path), `route manifest is missing ${path}`)
 }
 const canonicalRoutes = routes.filter(route => route.path === route.canonicalPath)
-assert.equal(sitemapUrls.length, 54, 'sitemap must contain only preferred pages, not aliases')
+assert.equal(sitemapUrls.length, 270, 'sitemap must contain only preferred pages, not aliases')
 assert.equal(sitemapUrls.length, canonicalRoutes.length)
 assert.equal(new Set(sitemapUrls).size, sitemapUrls.length, 'sitemap URLs must be unique')
 const primaryPages = canonicalRoutes.map(route => readFileSync(new URL(`../dist${route.filePath}index.html`, import.meta.url), 'utf8'))
@@ -77,3 +78,49 @@ const robots = readFileSync(new URL('../dist/robots.txt', import.meta.url), 'utf
 assert.match(robots, /Sitemap: https:\/\/onematchinterloper\.github\.io\/unofficial_long_dark_maps\/sitemap\.xml/)
 
 console.log(`build integrity: ${routes.length} documents, ${sitemapUrls.length} canonical URLs, static content, and 404 passed`)
+
+// Every language must be independently indexable and have equivalent links
+// to all other languages before JavaScript runs.
+const origin = 'https://onematchinterloper.github.io/unofficial_long_dark_maps'
+const sourceGroups = JSON.parse(readFileSync(new URL('../public/assets/js/starting-locations.json', import.meta.url), 'utf8'))
+const scripts = { 'zh-Hans': /[\u4e00-\u9fff]/, ko: /[\uac00-\ud7af]/, ja: /[\u3040-\u30ff\u4e00-\u9fff]/, ru: /[\u0400-\u04ff]/ }
+for (const language of locales) {
+  const pages = canonicalRoutes.filter(route => (route.locale ?? 'en') === language.id)
+  assert.equal(pages.length, 54, `${language.id} needs all preferred pages`)
+  for (const route of pages) {
+    const html = readFileSync(new URL(`../dist${route.filePath}index.html`, import.meta.url), 'utf8')
+    assert.ok(html.includes(`<html lang="${language.id}">`))
+    assert.ok(html.includes(`property="og:locale" content="${language.ogLocale}"`))
+    for (const alternate of [...locales, { id: 'x-default' }]) {
+      const path = localizedPath(route.path, alternate.id === 'x-default' ? 'en' : alternate.id)
+      assert.ok(html.includes(`<link rel="alternate" hreflang="${alternate.id}" href="${origin}${path}"`), `${route.path} is missing its ${alternate.id} alternate`)
+      assert.equal(unlocalizedPath(path), unlocalizedPath(route.path))
+    }
+    for (const alternate of locales) assert.ok(html.includes(`>${alternate.flag} ${alternate.label}</a>`), `${route.path} needs a visible ${alternate.id} language link`)
+    if (language.id === 'en') continue
+    const script = scripts[language.id]
+    assert.match(html.match(/<title>(.*?)<\/title>/)[1], script)
+    assert.match(html.match(/<meta name="description" content="([^"]+)"/)[1], script)
+    assert.equal(localeFromPath(route.path), language.id)
+    if (route.pageType === 'starting-region') {
+      const group = sourceGroups.find(group => group.mode === route.modeId && group.region === route.regionId)
+      for (const location of group.starting_locations) {
+        const translated = directionPacks[language.id][location.description]
+        assert.match(translated ?? '', script, `missing ${language.id} directions for ${group.mode}/${group.region}/${location.id}`)
+        const plain = translated.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1')
+        assert.ok(html.includes(plain.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll('\n', '<br />')), `${route.path} needs translated directions without JavaScript`)
+      }
+    }
+  }
+  if (language.id !== 'en') {
+    const pack = localePacks[language.id]
+    for (const key of Object.keys(localePacks['zh-Hans'].strings)) assert.ok(pack.strings[key], `${language.id} missing UI key ${key}`)
+    for (const key of Object.keys(localePacks['zh-Hans'].names)) assert.ok(pack.names[key], `${language.id} missing map name ${key}`)
+    for (const group of sourceGroups) for (const location of group.starting_locations) {
+      assert.match(directionPacks[language.id][location.description] ?? '', scripts[language.id], `${language.id} missing translated directions`)
+    }
+  }
+}
+assert.equal(localeFromPath('/korea/maps/'), 'en', 'only exact locale path prefixes should change language')
+assert.equal(localizedPath('/ko/maps/region/mystery-lake/', 'ru'), '/ru/maps/region/mystery-lake/')
+console.log('Localization: five complete language catalogs, reciprocal alternates, static directions, and translation coverage passed')

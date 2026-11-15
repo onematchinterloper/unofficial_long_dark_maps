@@ -1,3 +1,4 @@
+import { useLocale } from './useLocale'
 import { useEffect, useState } from 'react'
 import { useStartingLocations, type StartingLocation } from './startingLocations'
 
@@ -58,24 +59,26 @@ function MarkdownDescription({ value }: { value: string }) {
 }
 
 function ImageCell({ path, label, onOpen }: { path?: string; label: string; onOpen: (path: string, label: string) => void }) {
+  const { t } = useLocale()
   if (!path) {
     return <div className="startingLocationPlaceholder__image" role="img" aria-label={`${label} WebP placeholder`}>{label}.webp</div>
   }
   return (
     <button className="startingLocationPlaceholder__imageButton" type="button" onClick={() => onOpen(path, label)}>
-      <img className="startingLocationPlaceholder__image startingLocationPlaceholder__image--actual" src={`${import.meta.env.BASE_URL}${path}`} alt={`Open ${label}`} />
-      <span>Click to enlarge</span>
+      <img className="startingLocationPlaceholder__image startingLocationPlaceholder__image--actual" src={`${import.meta.env.BASE_URL}${path}`} alt={`${t('Open')} ${label}`} />
+      <span>{t("Click to enlarge")}</span>
     </button>
   )
 }
 
 function LocationRow({ location, prefix, onOpen }: { location: StartingLocation; prefix: string; onOpen: (path: string, label: string) => void }) {
+  const { t } = useLocale()
   return (
     <tr>
       <td><ImageCell path={location.screenshot} label={`${prefix}-screenshot-${location.id}`} onOpen={onOpen} /></td>
       <td><ImageCell path={location.map} label={`${prefix}-map-${location.id}`} onOpen={onOpen} /></td>
       <td className="startingLocationPlaceholder__description">
-        <MarkdownDescription value={location.description ?? 'Match the opening screenshot to the corresponding map.'} />
+        <MarkdownDescription value={location.description ?? t('Match the opening screenshot to the corresponding map.')} />
       </td>
     </tr>
   )
@@ -86,6 +89,7 @@ export default function StartingLocationPlaceholderPage({
   regionId,
   title,
 }: StartingLocationPlaceholderPageProps) {
+  const { t } = useLocale()
   const { groups, error } = useStartingLocations()
   const [preview, setPreview] = useState<{ path: string; label: string } | null>(null)
   const group = groups?.find((item) => item.mode === modeId && item.region === regionId)
@@ -103,21 +107,21 @@ export default function StartingLocationPlaceholderPage({
   return (
     <section className="startingLocationPlaceholder" aria-labelledby="starting-location-placeholder-title">
       <div className="startingLocationPlaceholder__content">
-        <p className="startingLocations__eyebrow">{modeId ?? 'Starting location'}</p>
-        <h1 id="starting-location-placeholder-title">{title}</h1>
-        <p>Starting location(s). Select an image to view it larger.</p>
+        <p className="startingLocations__eyebrow">{t(modeId ?? 'Starting location')}</p>
+        <h1 id="starting-location-placeholder-title">{t(title)}</h1>
+        <p>{t("Starting location(s). Select an image to view it larger.")}</p>
 
-        {error && <p role="alert">Starting location data could not be loaded.</p>}
-        {!groups && !error && <p role="status">Loading starting locations…</p>}
-        {groups && !group && <p>No starting-location data has been added yet.</p>}
+        {error && <p role="alert">{t("Starting location data could not be loaded.")}</p>}
+        {!groups && !error && <p role="status">{t("Loading starting locations…")}</p>}
+        {groups && !group && <p>{t("No starting-location data has been added yet.")}</p>}
         {group && (
           <div className="startingLocationPlaceholder__tableWrap">
             <table className="startingLocationPlaceholder__table">
               <thead>
                 <tr>
-                  <th scope="col">Screenshot</th>
-                  <th scope="col">Map</th>
-                  <th scope="col">Description</th>
+                  <th scope="col">{t("Screenshot")}</th>
+                  <th scope="col">{t("Map")}</th>
+                  <th scope="col">{t("Description")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -134,7 +138,7 @@ export default function StartingLocationPlaceholderPage({
           <div className="startingLocationPreview__dialog" role="dialog" aria-modal="true" aria-label={`${preview.label} preview`} onClick={(event) => event.stopPropagation()}>
             <div className="startingLocationPreview__toolbar">
               <span>{preview.label}.webp</span>
-              <button type="button" onClick={() => setPreview(null)} aria-label="Close image preview">Close</button>
+              <button type="button" onClick={() => setPreview(null)} aria-label={t("Close image preview")}>{t("Close")}</button>
             </div>
             <img src={`${import.meta.env.BASE_URL}${preview.path}`} alt={preview.label} />
           </div>

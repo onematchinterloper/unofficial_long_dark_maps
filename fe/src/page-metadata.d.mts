@@ -1,4 +1,5 @@
 export function pageMetadata(options?: {
+  locale?: string
   pageType?: string
   title?: string
   parentTitle?: string

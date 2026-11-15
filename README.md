@@ -44,8 +44,8 @@ Use `CI=true` so the Vite `base` matches GitHub Pages (`/unofficial_long_dark_ma
 The production build generates `fe/dist/sitemap.xml` with preferred canonical routes and an
 identical `sitemap2.xml` compatibility copy for older submissions.
 
-All 141 route documents remain available, but only the 54 preferred URLs are
-listed in the sitemap. The homepage and legacy aliases point to the same
+All 361 route documents are available, with 270 preferred URLs across five
+languages listed in the sitemap. The homepage and legacy aliases point to the same
 canonical URLs in generated HTML and React, and browser redirects preserve
 query parameters and fragments. Generated pages include navigation, map images
 and source links, or starting-location screenshots and directions before
@@ -68,3 +68,40 @@ Search engines read the domain-root `robots.txt`, maintained in the sibling
 `onematchinterloper.github.io` repository. That file points to this project's
 full sitemap; the root `sitemap.xml` also indexes it. Deploy this repository
 before deploying root discovery changes that reference a new sitemap filename.
+
+## Languages
+
+The language selector keeps the current page, query string, and fragment.
+English remains the default. Each translated version has 54 canonical pages:
+
+| Language | Route prefix | Example |
+| --- | --- | --- |
+| English | none | `/maps/` |
+| Simplified Chinese | `/zh-hans/` | `/zh-hans/maps/` |
+| Korean | `/ko/` | `/ko/maps/` |
+| Japanese | `/ja/` | `/ja/maps/` |
+| Russian | `/ru/` | `/ru/maps/` |
+
+`fe/src/localization.mjs` defines the locale registry and shared translation,
+path, and metadata helpers. Translation dictionaries live in `fe/src/locales/`.
+Starting directions live in `fe/src/starting-directions.{zh,ko,ja,ru}.json`, keyed
+by the original English descriptions. Build checks flag missing translations
+when the source directions, map names, or shared UI keys change.
+
+Translated names appear alongside English names so players can match the
+original map artwork. Labels within the map images remain unchanged. These are
+project translations, not an extraction of official game localization files.
+Community terminology was checked against these references where available:
+
+- Chinese: https://steamcommunity.com/sharedfiles/filedetails/?id=2850179850
+- Korean: https://namu.moe/w/더%20롱%20다크/지역
+- Japanese: https://wikiwiki.jp/tld-jp/エリアガイド
+- Russian: https://steamcommunity.com/sharedfiles/filedetails/?id=2181336413
+
+Other names, UI copy, and directions are project translations and may need
+native-speaker corrections. English landmark names remain in the directions.
+
+The build generates 270 canonical pages plus the existing English aliases.
+Every canonical page has a self-canonical URL and reciprocal `en`, `zh-Hans`,
+`ko`, `ja`, `ru`, and `x-default` alternate links. Translated navigation and
+starting directions are available in generated HTML before JavaScript runs.

@@ -278,3 +278,57 @@ test('has no serious automated accessibility violations', async ({ page }) => {
   const results = await new AxeBuilder({ page }).analyze()
   expect(results.violations.filter(violation => ['critical', 'serious'].includes(violation.impact ?? ''))).toEqual([])
 })
+
+test('Chinese language switch preserves the page, query and fragment', async ({ page }) => {
+  await page.goto('/maps/region/mystery-lake/?mode=interloper#map')
+  await page.getByRole('combobox').selectOption('zh-Hans')
+  await expect(page).toHaveURL(/\/zh-hans\/maps\/region\/mystery-lake\/\?mode=interloper#map$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
+  await expect(page).toHaveTitle(/神秘湖 \(Mystery Lake\)/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('神秘湖 (Mystery Lake) 地图')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/zh-hans\/maps\/region\/mystery-lake\/$/)
+  await page.getByRole('combobox').selectOption('en')
+  await expect(page).toHaveURL(/\/maps\/region\/mystery-lake\/\?mode=interloper#map$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page).toHaveTitle('Mystery Lake Map | The Long Dark')
+})
+
+test('Chinese starting guides retain Chinese navigation and bilingual directions', async ({ page }) => {
+  await page.goto('/zh-hans/starting-locations/')
+  await page.getByRole('row').filter({ hasText: '灰烬峡谷 (Ash Canyon)' }).getByRole('link').click()
+  await expect(page).toHaveURL(/\/zh-hans\/starting-locations\/interloper\/ash-canyon\/?$/)
+  await expect(page.locator('.startingLocationPlaceholder__description').first()).toContainText("琵琶鱼巢穴 (Angler's Den)")
+  await expect(page.locator('.startingLocationPlaceholder__description').first()).toContainText('东南')
+  await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', /\/starting-locations\/interloper\/ash-canyon\/$/)
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'zh_CN')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  const accessibility = await new AxeBuilder({ page }).analyze()
+  expect(accessibility.violations.filter(violation => ['serious', 'critical'].includes(violation.impact ?? ''))).toEqual([])
+})
+
+for (const language of [
+  { id: 'ko', name: '신비로운 호수', matches: '성냥', languageLabel: '언어', about: '소개 및 출처' },
+  { id: 'ja', name: '謎の湖', matches: 'マッチ', languageLabel: '言語', about: 'このサイトと出典' },
+  { id: 'ru', name: 'Загадочное озеро', matches: 'спички', languageLabel: 'Язык', about: 'О сайте и авторах' },
+]) {
+  test(`${language.id} localizes navigation, directions, metadata and About`, async ({ page }) => {
+    await page.goto('/maps/region/mystery-lake/?mode=interloper#map')
+    await page.getByRole('combobox', { name: 'Language' }).selectOption(language.id)
+    await expect(page).toHaveURL(new RegExp(`/${language.id}/maps/region/mystery-lake/\\?mode=interloper#map$`))
+    await expect(page.locator('html')).toHaveAttribute('lang', language.id)
+    await expect(page.locator('title')).toContainText(language.name)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(`${language.name} (Mystery Lake)`)
+    await expect(page.getByRole('combobox', { name: language.languageLabel })).toHaveValue(language.id)
+    await page.goto(`/${language.id}/starting-locations/interloper/ash-canyon/`)
+    await expect(page.locator('.startingLocationPlaceholder__description').first()).toContainText(language.matches)
+    await expect(page.locator('.startingLocationPlaceholder__description').first()).toContainText("Angler's Den")
+    await page.goto(`/${language.id}/about/`)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(language.about)
+    await expect(page.getByRole('link', { name: 'TLD Interactive Map', exact: true })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    await page.getByRole('combobox').selectOption('en')
+    await expect(page).toHaveURL(/\/about\/$/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page).toHaveTitle('About & Map Credits | Unofficial Long Dark Maps')
+  })
+}

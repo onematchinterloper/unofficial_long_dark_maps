@@ -1,41 +1,53 @@
+import { locales, localizedPath, translate, localizeStartingGroups } from '../src/localization.mjs'
+import { mapCredits } from '../src/map-credits.mjs'
+
 export const escapeHtml = value => String(value)
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
 export function staticContent(route, { maps, startingGroups, baseUrl }) {
-  const link = (path, label) => `<a href="${escapeHtml(baseUrl + path)}">${escapeHtml(label)}</a>`
+  const locale = route.locale ?? 'en'
+  const t = value => translate(value, locale)
+  startingGroups = localizeStartingGroups(startingGroups, locale)
+  const link = (path, label) => `<a href="${escapeHtml(baseUrl + localizedPath(path, locale))}">${escapeHtml(t(label))}</a>`
   const image = (url, label) => `<a href="${escapeHtml(url)}"><img src="${escapeHtml(url)}" alt="${escapeHtml(label)}" loading="lazy" /></a>`
   const navigation = `<nav aria-label="Main navigation">${link('/maps/', 'Maps')} · ${link('/starting-locations/', 'Starting locations')} · ${link('/about/', 'About & credits')}</nav>`
   const catalog = group => `<ul>${Object.entries(group).map(([id, node]) => `<li>${link(`/maps/region/${encodeURIComponent(id)}/`, node.title ?? id)}</li>`).join('')}</ul>`
   let content = ''
   if (route.pageType === 'home') {
-    content = `<h2>Regions</h2>${catalog(maps.regions)}<h2>Transitions</h2>${catalog(maps.transitions)}${image(`${baseUrl}/assets/img/homemap.webp`, 'Great Bear region overview map')}`
+    content = `<h2>${t('Regions')}</h2>${catalog(maps.regions)}<h2>${t('Transitions')}</h2>${catalog(maps.transitions)}${image(`${baseUrl}/assets/img/homemap.webp`, t('Great Bear region overview map'))}`
   } else if (route.pageType === 'starting-locations') {
-    content = '<p>Identify your opening scene, match it to the map, and find guaranteed matches in Misery and Interloper.</p><ul>'
-      + startingGroups.map(group => `<li>${link(`/starting-locations/${group.mode}/${group.region}/`, `${group.title}: ${group.mode} (${group.starting_locations.length} starting locations)`)}</li>`).join('') + '</ul>'
+    content = `<p>${escapeHtml(translate('meta.startDescription', locale))}</p><ul>`
+      + startingGroups.map(group => `<li>${link(`/starting-locations/${group.mode}/${group.region}/`, `${t(group.title)}: ${t(group.mode)} (${group.starting_locations.length} ${t('Starting locations').toLowerCase()})`)}</li>`).join('') + '</ul>'
   } else if (route.pageType === 'starting-region') {
     const group = startingGroups.find(group => group.mode === route.modeId && group.region === route.regionId)
     content = (group?.starting_locations ?? []).map(location => {
-      const label = `${route.title} ${route.modeId} starting location ${location.id}`
-      const description = (location.description ?? 'Match the opening screenshot to the corresponding map.')
+      const label = `${t(route.title)} ${t(route.modeId)} ${t('Starting location').toLowerCase()} ${location.id}`
+      const description = (location.description ?? t('Match the opening screenshot to the corresponding map.'))
         .replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1')
-      return `<section><h2>Starting location ${location.id}</h2><p>${escapeHtml(description).replaceAll('\n', '<br />')}</p>`
-        + (location.screenshot ? image(`${baseUrl}/${location.screenshot}`, `${label}: opening screenshot`) : '')
-        + (location.map ? image(`${baseUrl}/${location.map}`, `${label}: map`) : '') + '</section>'
+      return `<section><h2>${t('Starting location')} ${location.id}</h2><p>${escapeHtml(description).replaceAll('\n', '<br />')}</p>`
+        + (location.screenshot ? image(`${baseUrl}/${location.screenshot}`, `${label}: ${t('opening screenshot')}`) : '')
+        + (location.map ? image(`${baseUrl}/${location.map}`, `${label}: ${t('Map').toLowerCase()}`) : '') + '</section>'
     }).join('')
   } else if (route.pageType === 'about') {
-    content = '<h2>Credits and map sources</h2><p>This viewer brings community-made maps together. Map images belong to their respective creators and are loaded from their original sources.</p>'
-      + '<p><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=1142193220">Topographic maps by delta</a> · <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3255435617">Updated region maps by HokuOwl</a></p>'
-      + '<h2>Disclaimer</h2><p>This unofficial fan project is not affiliated with Hinterland Studio. Map information may become outdated as the game changes.</p>'
-      + '<h2>Feedback and contributions</h2><p><a href="https://github.com/onematchinterloper/unofficial_long_dark_maps">Project repository</a></p>'
+    content = `<section><h2>${escapeHtml(t('about.gameTitle'))}</h2>`
+      + `<p>${escapeHtml(t('about.gameDescription'))}</p><p>${escapeHtml(t('about.gameMaps'))}</p>`
+      + `<p>${link('/maps/', 'Maps')} · ${link('/starting-locations/', 'Starting locations')} · <a href="https://www.thelongdark.com/survival-mode/">${escapeHtml(t('about.gameOfficial'))}</a></p></section>`
+      + `<h2>${escapeHtml(t('Credits and map sources'))}</h2><p>${escapeHtml(t('about.ownership'))}</p>`
+      + `<ul>${mapCredits.map(credit => `<li><a href="${escapeHtml(credit.url)}">${escapeHtml(credit.author)}: ${escapeHtml(credit.title)}</a></li>`).join('')}</ul>`
+      + `<p>${escapeHtml(t('about.thanks'))} <a href="https://github.com/Elektronixx/TLD-Interactive-Map">TLD Interactive Map</a></p>`
+      + `<h2>${escapeHtml(t('Disclaimer'))}</h2><p>${escapeHtml(t('about.disclaimer'))}</p>`
+      + `<h2>${escapeHtml(t('Privacy'))}</h2><p>${escapeHtml(t('about.privacy'))}</p>`
+      + `<h2>${escapeHtml(t('Feedback and contributions'))}</h2><p>${escapeHtml(t('about.feedback'))} <a href="https://github.com/onematchinterloper/unofficial_long_dark_maps">GitHub</a></p>`
   } else {
     const [regionId, locationId] = route.segments
     const region = maps.regions[regionId] ?? maps.transitions[regionId]
     const node = locationId ? region?.locations?.[locationId] : region
     content = Object.entries(node?.map ?? {}).filter(([, url]) => typeof url === 'string').map(([variant, url]) =>
-      `<section><h2>${escapeHtml(variant)} map</h2>${image(url, `${route.title}: ${variant} map`)}</section>`,
+      `<section><h2>${escapeHtml(t(variant))} ${t('Map').toLowerCase()}</h2>${image(url, `${t(route.title)}: ${t(variant)} ${t('Map').toLowerCase()}`)}</section>`,
     ).join('')
-    if (locationId) content += `<p>${link(`/maps/region/${encodeURIComponent(regionId)}/`, `Back to ${region.title}`)}</p>`
-    else if (region?.locations) content += `<h2>Sub-maps</h2><ul>${Object.entries(region.locations).map(([id, node]) => `<li>${link(`/maps/region/${encodeURIComponent(regionId)}/${encodeURIComponent(id)}/`, node.title ?? id)}</li>`).join('')}</ul>`
+    if (locationId) content += `<p>${link(`/maps/region/${encodeURIComponent(regionId)}/`, `${t('Back to')} ${t(region.title)}`)}</p>`
+    else if (region?.locations) content += `<h2>${t('Sub-maps')}</h2><ul>${Object.entries(region.locations).map(([id, node]) => `<li>${link(`/maps/region/${encodeURIComponent(regionId)}/${encodeURIComponent(id)}/`, node.title ?? id)}</li>`).join('')}</ul>`
   }
-  return `${navigation}${content}`
+  const switcher = `<nav aria-label="${escapeHtml(t('Language'))}">${locales.map(language => `<a lang="${language.id}" hreflang="${language.id}" href="${escapeHtml(baseUrl + localizedPath(route.canonicalPath ?? route.path, language.id))}"${language.id === locale ? ' aria-current="page"' : ''}>${language.flag} ${language.label}</a>`).join(' · ')}</nav>`
+  return `${navigation}${switcher}${content}`
 }

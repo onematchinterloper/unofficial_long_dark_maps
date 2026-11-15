@@ -1,3 +1,4 @@
+import { localizedMetadata } from './localization.mjs'
 const variantLabels = { pilgrim: 'Pilgrim', interloper: 'Interloper', topographic: 'topographic' }
 
 function list(items) {
@@ -6,7 +7,8 @@ function list(items) {
   return `${items.slice(0, -1).join(', ')}, and ${items.at(-1)}`
 }
 
-export function pageMetadata({ pageType = 'map', title = '', parentTitle, modeId, images = {} } = {}) {
+export function pageMetadata({ pageType = 'map', title = '', parentTitle, modeId, images = {}, locale } = {}) {
+  if (locale && locale !== 'en') return localizedMetadata({ pageType, title, parentTitle, modeId, images, locale })
   if (pageType === 'not-found') return {
     title: 'Map Not Found | Unofficial Long Dark Maps',
     description: 'The requested map page could not be found. Browse the map catalog to choose a region or transition.',

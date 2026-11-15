@@ -1636,3 +1636,49 @@ body {
     transition: none !important;
   }
 }
+
+/* Bilingual names need room to wrap without widening the map viewport. */
+html:not([lang="en"]) .tldMenu__regionName {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html:not([lang="en"]) .tldMenu__item {
+  overflow-wrap: anywhere;
+}
+html:not([lang="en"]) .tldMenu__row {
+  flex-wrap: wrap;
+}
+.tldLanguageSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+}
+.tldLanguageSwitch select {
+  max-width: 160px;
+  padding: 7px 8px;
+  border: 1px solid #68604a;
+  border-radius: 6px;
+  background: #242424;
+  color: #ffd278;
+  font: inherit;
+  cursor: pointer;
+}
+.tldLanguageSwitch select:focus-visible {
+  outline: 2px solid #ffd278;
+  outline-offset: 2px;
+}
+.tldLocaleIntro {
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: #181818;
+}
+.tldLocaleIntro h1 { margin: 0 0 4px; font-size: 1rem; }
+.tldLocaleIntro p { margin: 0; font-size: 0.8rem; color: #bdbdbd; line-height: 1.6; }
+@media (max-width: 640px) {
+  .tldTopBar { flex-wrap: wrap; gap: 0 12px; }
+  .tldTopBar__brand { padding-top: 8px; }
+  .tldTopBar__nav { flex-wrap: wrap; }
+  .tldTopBar__nav a { padding: 0 10px; }
+}

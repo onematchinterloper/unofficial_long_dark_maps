@@ -1,3 +1,5 @@
+import { useLocale } from './useLocale'
+import { localizeStartingGroups } from './localization.mjs'
 import { useEffect, useState } from 'react'
 
 export type StartingLocation = {
@@ -15,6 +17,7 @@ export type StartingLocationGroup = {
 }
 
 export function useStartingLocations() {
+  const { locale } = useLocale()
   const [groups, setGroups] = useState<StartingLocationGroup[] | null>(null)
   const [error, setError] = useState(false)
 
@@ -36,5 +39,5 @@ export function useStartingLocations() {
     }
   }, [])
 
-  return { groups, error }
+  return { groups: groups ? localizeStartingGroups(groups, locale) : null, error }
 }

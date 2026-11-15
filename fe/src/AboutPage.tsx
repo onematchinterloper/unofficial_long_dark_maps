@@ -1,4 +1,9 @@
+import AboutGame from './AboutGame'
+import { useLocale } from './useLocale'
+import AboutLocalized from './AboutLocalized'
 export default function AboutPage() {
+  const { locale } = useLocale()
+  if (locale !== 'en') return <AboutLocalized />
   return (
     <article className="aboutPage">
       <div className="aboutPage__content">
@@ -9,6 +14,8 @@ export default function AboutPage() {
           place. Choose a region, select Pilgrim, Interloper, or topographic where available, then pan and zoom to
           explore it.
         </p>
+
+        <AboutGame />
 
         <section>
           <h2>Credits and map sources</h2>

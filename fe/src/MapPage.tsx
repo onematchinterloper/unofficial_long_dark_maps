@@ -1,3 +1,5 @@
+import { useLocale } from './useLocale'
+import { locales, localeInfo, localizedPath, unlocalizedPath } from './localization.mjs'
 import {
   useEffect,
   useLayoutEffect,
@@ -315,6 +317,7 @@ function LinkRectTool({ imageRef, mapPath, mapTitle, mapType }: LinkRectToolProp
 
 export default function MapPage() {
   const location = useLocation()
+  const { locale, t, href } = useLocale()
   const narrow = useNarrowLayout()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [mapType, setMapType] = useState(() => pickValidMapType(readMapTypeFromCookie()))
@@ -348,7 +351,7 @@ export default function MapPage() {
   const [searchParams] = useSearchParams()
   const { modeId, regionId, locationId } = useParams()
   const isDev = searchParams.get('dev') === '1' || searchParams.get('dev') === 'true'
-  const routePath = location.pathname.replace(/\/$/, '') || '/'
+  const routePath = unlocalizedPath(location.pathname).replace(/\/$/, '') || '/'
   const isAbout = routePath === '/about'
   const isStartingSection = routePath === '/starting-locations' || routePath.startsWith('/starting-locations/')
   const isStartingLocations = routePath === '/starting-locations'
@@ -359,7 +362,7 @@ export default function MapPage() {
     return [regionId, locationId]
   }, [regionId, locationId])
 
-  const sectionRoot = isStartingSection ? '/starting-locations' : '/maps'
+  const sectionRoot = href(isStartingSection ? '/starting-locations' : '/maps')
   const startingModeForRegion = (id: string, modeOverride?: string) =>
     modeOverride ?? (id === 'pleasant-valley' ? 'misery' : 'interloper')
   const toRegion = (id: string, modeOverride?: string) =>
@@ -698,9 +701,22 @@ export default function MapPage() {
       parentTitle: mapPath[1] ? region?.title : undefined,
       modeId,
       images: node?.map,
+      locale,
     })
-    const url = `${window.location.origin}${base.replace(/\/$/, '')}${canonicalPath(routePath)}`
+    const url = `${window.location.origin}${base.replace(/\/$/, '')}${localizedPath(canonicalPath(routePath), locale)}`
     document.title = title
+    document.documentElement.lang = locale
+    const origin = `${window.location.origin}${base.replace(/\/$/, '')}`
+    for (const { id: language, prefix } of [...locales, { id: 'x-default', prefix: '' }]) {
+      let alternate = document.querySelector<HTMLLinkElement>(`link[hreflang="${language}"]`)
+      if (!alternate) {
+        alternate = document.createElement('link')
+        alternate.rel = 'alternate'
+        alternate.hreflang = language
+        document.head.append(alternate)
+      }
+      alternate.href = `${origin}${prefix}${canonicalPath(routePath)}`
+    }
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!canonical) {
       canonical = document.createElement('link')
@@ -713,6 +729,7 @@ export default function MapPage() {
       ['property', 'og:title', title],
       ['property', 'og:description', description],
       ['property', 'og:url', url],
+      ['property', 'og:locale', localeInfo(locale).ogLocale],
     ]) {
       let meta = document.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`)
       if (!meta) {
@@ -722,18 +739,18 @@ export default function MapPage() {
       }
       meta.content = content
     }
-  }, [base, inViewer, isAbout, isStartingLocations, isStartingSection, maps, mapPath, modeId, routePath, viewerTitle])
+  }, [locale, base, inViewer, isAbout, isStartingLocations, isStartingSection, maps, mapPath, modeId, routePath, viewerTitle])
 
   const mapControls = (
-    <div className="tldViewerControls" aria-label="Map zoom controls">
-      <button type="button" onClick={() => zoomFromViewerCenter(0.8)} aria-label="Zoom out">
+    <div className="tldViewerControls" aria-label={t("Map zoom controls")}>
+      <button type="button" onClick={() => zoomFromViewerCenter(0.8)} aria-label={t("Zoom out")}>
         −
       </button>
-      <output aria-live="polite" aria-label="Zoom level">{Math.round(zoom * 100)}%</output>
-      <button type="button" onClick={() => zoomFromViewerCenter(1.25)} aria-label="Zoom in">
+      <output aria-live="polite" aria-label={t("Zoom level")}>{Math.round(zoom * 100)}%</output>
+      <button type="button" onClick={() => zoomFromViewerCenter(1.25)} aria-label={t("Zoom in")}>
         +
       </button>
-      <button type="button" onClick={fitMap}>Fit</button>
+      <button type="button" onClick={fitMap}>{t("Fit")}</button>
     </div>
   )
 
@@ -902,7 +919,7 @@ export default function MapPage() {
           className={({ isActive }) => (isActive ? 'tldMenu__item active' : 'tldMenu__item')}
           to={toRegion(id)}
         >
-          {title}
+          {t(title)}
         </NavLink>
       )
     }
@@ -924,20 +941,20 @@ export default function MapPage() {
             to={toRegion(id)}
             end
           >
-            {title}
+            {t(title)}
           </NavLink>
           <button
             type="button"
             className="tldMenu__chevron"
             onClick={() => toggleMenuGroup(id)}
             aria-expanded={expanded}
-            title={expanded ? 'Hide sub-maps' : 'Show sub-maps'}
+            title={t(expanded ? 'Hide sub-maps' : 'Show sub-maps')}
           >
             {expanded ? '▼' : '▶'}
           </button>
         </div>
         {expanded && (
-          <div className="tldMenu__sub" role="group" aria-label={`${title} sub-maps`}>
+          <div className="tldMenu__sub" role="group" aria-label={`${t(title)} ${t('Sub-maps')}`}>
             {locIds.map((loc) => (
               <NavLink
                 key={loc}
@@ -948,7 +965,7 @@ export default function MapPage() {
                 }
                 to={toLocation(id, loc)}
               >
-                {titleForMapPath(maps, [id, loc])}
+                {t(titleForMapPath(maps, [id, loc]))}
               </NavLink>
             ))}
           </div>
@@ -966,7 +983,7 @@ export default function MapPage() {
         className={({ isActive }) => (isActive ? 'tldMenu__item active' : 'tldMenu__item')}
         to={toRegion(id, modeOverride)}
       >
-        {title}
+        {t(title)}
       </NavLink>
     )
   }
@@ -982,14 +999,14 @@ export default function MapPage() {
       ]
         .filter(Boolean)
         .join(' ')}
-      aria-label="Navigation"
+      aria-label={t("Navigation")}
       role={narrow ? 'dialog' : undefined}
       aria-modal={narrow ? true : undefined}
       style={!narrow && !effectiveMenuCollapsed ? { width: `${menuWidth}px` } : undefined}
     >
       <div className="tldMenu__header">
         <div className="tldMenu__headerText">
-          <div className="tldMenu__regionName">{menuRegionTitle}</div>
+          <div className="tldMenu__regionName">{t(menuRegionTitle)}</div>
         </div>
         <button
           type="button"
@@ -999,24 +1016,24 @@ export default function MapPage() {
             else setMenuCollapsed((v) => !v)
           }}
           aria-pressed={narrow ? undefined : effectiveMenuCollapsed}
-          title={narrow ? 'Close menu' : effectiveMenuCollapsed ? 'Expand menu' : 'Collapse menu'}
+          title={t(narrow ? 'Close menu' : effectiveMenuCollapsed ? 'Expand menu' : 'Collapse menu')}
         >
           {narrow ? '×' : effectiveMenuCollapsed ? '»' : '«'}
         </button>
       </div>
 
       {!isStartingSection && <div className="tldMenu__section">
-        <div className="tldMenu__label">Map type</div>
+        <div className="tldMenu__label">{t("Map type")}</div>
         <div className="tldMenu__row">
-          {MAP_TYPE_OPTIONS.map((t) => (
+          {MAP_TYPE_OPTIONS.map((option) => (
             <button
-              key={t.id}
+              key={option.id}
               type="button"
-              className={mapType === t.id ? 'tldMenu__pill active' : 'tldMenu__pill'}
-              onClick={() => setMapType(t.id)}
-              aria-pressed={mapType === t.id}
+              className={mapType === option.id ? 'tldMenu__pill active' : 'tldMenu__pill'}
+              onClick={() => setMapType(option.id)}
+              aria-pressed={mapType === option.id}
             >
-              {t.title}
+              {t(option.title)}
             </button>
           ))}
         </div>
@@ -1024,8 +1041,8 @@ export default function MapPage() {
 
       {isStartingSection ? (
         STARTING_LOCATION_GROUPS.map((group) => (
-          <div className="tldMenu__section" key={group.title}>
-            <div className="tldMenu__label">{group.title}</div>
+          <div className="tldMenu__section" key={t(group.title)}>
+            <div className="tldMenu__label">{t(group.title)}</div>
             {group.regions.map((region) => renderStartingRegion(region, group.modeId))}
           </div>
         ))
@@ -1033,24 +1050,18 @@ export default function MapPage() {
         <>
       <div className="tldMenu__section">
         <div className="tldMenu__sectionHeader">
-          <span className="tldMenu__label" id="tld-menu-label-regions">
-            Region maps
-          </span>
+          <span className="tldMenu__label" id="tld-menu-label-regions">{t("Region maps")}</span>
           {regionIdsWithLocs.length > 0 && (
             <button
               type="button"
               className="tldMenu__sectionToggle"
               onClick={toggleAllRegionSubmaps}
-              title={
-                allRegionSubmapsOpen
+              title={t(allRegionSubmapsOpen
                   ? 'Collapse all sub-maps (every region with locations)'
-                  : 'Expand all sub-maps (every region with locations)'
-              }
-              aria-label={
-                allRegionSubmapsOpen
+                  : 'Expand all sub-maps (every region with locations)')}
+              aria-label={t(allRegionSubmapsOpen
                   ? 'Collapse all sub-maps for regions with locations'
-                  : 'Expand all sub-maps for regions with locations'
-              }
+                  : 'Expand all sub-maps for regions with locations')}
             >
               {allRegionSubmapsOpen ? '▼' : '▶'}
             </button>
@@ -1063,24 +1074,18 @@ export default function MapPage() {
 
       <div className="tldMenu__section">
         <div className="tldMenu__sectionHeader">
-          <span className="tldMenu__label" id="tld-menu-label-transitions">
-            Transition maps
-          </span>
+          <span className="tldMenu__label" id="tld-menu-label-transitions">{t("Transition maps")}</span>
           {transitionIdsWithLocs.length > 0 && (
             <button
               type="button"
               className="tldMenu__sectionToggle"
               onClick={toggleAllTransitionSubmaps}
-              title={
-                allTransitionSubmapsOpen
+              title={t(allTransitionSubmapsOpen
                   ? 'Collapse all sub-maps (every transition with locations)'
-                  : 'Expand all sub-maps (every transition with locations)'
-              }
-              aria-label={
-                allTransitionSubmapsOpen
+                  : 'Expand all sub-maps (every transition with locations)')}
+              aria-label={t(allTransitionSubmapsOpen
                   ? 'Collapse all sub-maps for transitions with locations'
-                  : 'Expand all sub-maps for transitions with locations'
-              }
+                  : 'Expand all sub-maps for transitions with locations')}
             >
               {allTransitionSubmapsOpen ? '▼' : '▶'}
             </button>
@@ -1094,15 +1099,13 @@ export default function MapPage() {
       )}
 
       <div className="tldMenu__section tldMenu__section--about">
-        <NavLink className="tldMenu__item" to="/about">
-          About &amp; credits
-        </NavLink>
+        <NavLink className="tldMenu__item" to={href('/about')}>{t("About & credits")}</NavLink>
       </div>
       {!narrow && !effectiveMenuCollapsed && (
         <div
           className="tldMenu__resizeHandle"
           role="separator"
-          aria-label="Resize navigation panel"
+          aria-label={t("Resize navigation panel")}
           aria-orientation="vertical"
           aria-valuemin={MIN_MENU_WIDTH}
           aria-valuemax={menuMaxWidth}
@@ -1136,11 +1139,9 @@ export default function MapPage() {
           }}
         />
       )}
-    </aside>
-  )
+    </aside>)
 
-  const mapTopBar = narrow ? (
-    <div className="tldMapBar" role="navigation" aria-label="Map toolbar">
+  const mapTopBar = narrow ? (<div className="tldMapBar" role="navigation" aria-label={t("Map toolbar")}>
       <button
         ref={menuButtonRef}
         type="button"
@@ -1148,43 +1149,39 @@ export default function MapPage() {
         onClick={() => setDrawerOpen(true)}
         aria-expanded={drawerOpen}
         aria-controls="tld-side-nav"
-        title="Open navigation menu"
+        title={t("Open navigation menu")}
       >
         <span className="tldMapBar__hamburger" aria-hidden />
-        <span className="tld-sr-only">Open navigation menu</span>
+        <span className="tld-sr-only">{t("Open navigation menu")}</span>
       </button>
-      <div className="tldMapBar__title" title={menuRegionTitle}>
-        {menuRegionTitle}
+      <div className="tldMapBar__title" title={t(menuRegionTitle)}>
+        {t(menuRegionTitle)}
       </div>
-    </div>
-  ) : null
+    </div>) : null
 
   const navBackdrop =
-    narrow && drawerOpen ? (
-      <button
+    narrow && drawerOpen ? (<button
         type="button"
         className="tldMenu__backdrop"
         onClick={() => setDrawerOpen(false)}
-        aria-label="Close navigation menu"
-      />
-    ) : null
+        aria-label={t("Close navigation menu")}
+      />) : null
 
-  const topLevelBar = (
-    <header className="tldTopBar">
-      <NavLink className="tldTopBar__brand" to="/maps">
-        Unofficial Long Dark Maps
-      </NavLink>
-      <nav className="tldTopBar__nav" aria-label="Top-level navigation">
+  const topLevelBar = (<header className="tldTopBar">
+      <NavLink className="tldTopBar__brand" to={href('/maps')}>{t("Unofficial Long Dark Maps")}</NavLink>
+      <nav className="tldTopBar__nav" aria-label={t("Top-level navigation")}>
         <NavLink
           end
           className={({ isActive }) => (isActive || (inViewer && !isStartingSection) ? 'active' : '')}
-          to="/maps"
-        >
-          Maps
-        </NavLink>
-        <NavLink className={({ isActive }) => (isActive ? 'active' : '')} to="/starting-locations">
-          Starting locations
-        </NavLink>
+          to={href('/maps')}
+        >{t("Maps")}</NavLink>
+        <NavLink className={({ isActive }) => (isActive ? 'active' : '')} to={href('/starting-locations')}>{t("Starting locations")}</NavLink>
+        <label className="tldLanguageSwitch">
+          <span className="tld-sr-only">{t('Language')}</span>
+          <select value={locale} onChange={event => navigate(`${localizedPath(canonicalPath(routePath), event.target.value)}${location.search}${location.hash}`)}>
+            {locales.map(language => <option key={language.id} value={language.id} lang={language.id}>{language.flag} {language.label}</option>)}
+          </select>
+        </label>
       </nav>
     </header>
   )
@@ -1225,7 +1222,7 @@ export default function MapPage() {
         {navBackdrop}
         <div className="tldMain" aria-hidden={narrow && drawerOpen ? true : undefined}>
           {mapTopBar}
-          <StartingLocationPlaceholderPage modeId={modeId} regionId={regionId} title={viewerTitle} />
+          <StartingLocationPlaceholderPage modeId={modeId} regionId={regionId} title={t(viewerTitle)} />
         </div>
       </main>
     )
@@ -1239,7 +1236,8 @@ export default function MapPage() {
         {navBackdrop}
         <div className="tldMain" aria-hidden={narrow && drawerOpen ? true : undefined}>
           {mapTopBar}
-          <section className="tld__viewer" aria-label="Map viewer">
+          {locale !== 'en' && <div className="tldLocaleIntro"><h1>{t('site.mapHeading', { name: t(viewerTitle) })}</h1><p>{t('site.mapIntro')}</p></div>}
+          <section className="tld__viewer" aria-label={t("Map viewer")}>
             {selectedMapUrl ? (
               <>
                 <div
@@ -1252,7 +1250,7 @@ export default function MapPage() {
                     .join(' ')}
                   tabIndex={0}
                   role="application"
-                  aria-label={`${viewerTitle} map. Drag to pan, pinch or use plus and minus to zoom, and use Fit to reset.`}
+                  aria-label={t('viewer.description', { name: t(viewerTitle) })}
                   onKeyDown={onViewerKeyDown}
                   onPointerDown={onPointerDown}
                   onPointerMove={onPointerMove}
@@ -1263,7 +1261,7 @@ export default function MapPage() {
                     key={`${selectedMapUrl}-${imageRetry}`}
                     ref={viewerImgRef}
                     src={selectedMapUrl}
-                    alt={viewerTitle}
+                    alt={t(viewerTitle)}
                     draggable={false}
                     onLoad={(event) => {
                       setViewerImageSize({
@@ -1289,52 +1287,38 @@ export default function MapPage() {
                     <LinkRectTool
                       imageRef={viewerImgRef}
                       mapPath={mapPath}
-                      mapTitle={viewerTitle}
+                      mapTitle={t(viewerTitle)}
                       mapType={mapType}
                     />
                   )}
                 </div>
-                {imageStatus === 'loading' && <p className="tldViewerStatus" role="status">Loading map…</p>}
+                {imageStatus === 'loading' && <p className="tldViewerStatus" role="status">{t("Loading map…")}</p>}
                 {imageStatus === 'error' && (
                   <div className="tldViewerStatus tldViewerStatus--error" role="alert">
-                    <strong>{viewerTitle} could not be loaded.</strong>
+                    <strong>{t('viewer.failed', { name: t(viewerTitle) })}</strong>
                     <div className="tld__emptyViewer-actions">
                       <button type="button" onClick={() => {
                         setImageStatus('loading')
                         setImageRetry((value) => value + 1)
-                      }}>Retry</button>
-                      <a href={selectedMapUrl} target="_blank" rel="noreferrer">Open original</a>
+                      }}>{t("Retry")}</button>
+                      <a href={selectedMapUrl} target="_blank" rel="noreferrer">{t("Open original")}</a>
                     </div>
                   </div>
                 )}
                 {mapControls}
-                {showViewerHint && <p className="tldViewerHint">Pinch or use +/− to zoom • drag to move • Fit to reset</p>}
-              </>
-            ) : catalogStatus === 'loading' ? (
-              <p className="tld__missing" role="status">
-                Loading map data…
-              </p>
-            ) : catalogStatus === 'error' ? (
-              <div className="tld__emptyViewer" role="alert">
-                <p className="tld__emptyViewer-hint">The map catalogue could not be loaded.</p>
-                <button type="button" className="tldMenu__pill" onClick={() => window.location.reload()}>Retry</button>
-              </div>
-            ) : mapType === 'topographic' ? (
-              <div className="tld__emptyViewer" role="status">
-                <p className="tld__emptyViewer-hint">
-                  No topographic maps for new regions Hinterland created after October 2017.
-                </p>
+                {showViewerHint && <p className="tldViewerHint">{t("Pinch or use +/− to zoom • drag to move • Fit to reset")}</p>}
+              </>) : catalogStatus === 'loading' ? (<p className="tld__missing" role="status">{t("Loading map data…")}</p>) : catalogStatus === 'error' ? (<div className="tld__emptyViewer" role="alert">
+                <p className="tld__emptyViewer-hint">{t("The map catalogue could not be loaded.")}</p>
+                <button type="button" className="tldMenu__pill" onClick={() => window.location.reload()}>{t("Retry")}</button>
+              </div>) : mapType === 'topographic' ? (<div className="tld__emptyViewer" role="status">
+                <p className="tld__emptyViewer-hint">{t("No topographic maps for new regions Hinterland created after October 2017.")}</p>
                 <div className="tld__emptyViewer-actions">
-                  <button type="button" className="tldMenu__pill" onClick={() => setMapType('pilgrim')}>
-                    Use Pilgrim
-                  </button>
-                  <button type="button" className="tldMenu__pill" onClick={() => setMapType('interloper')}>
-                    Use Interloper
-                  </button>
+                  <button type="button" className="tldMenu__pill" onClick={() => setMapType('pilgrim')}>{t("Use Pilgrim")}</button>
+                  <button type="button" className="tldMenu__pill" onClick={() => setMapType('interloper')}>{t("Use Interloper")}</button>
                 </div>
               </div>
             ) : (
-              <p className="tld__missing">This map is not available for {mapType} yet.</p>
+              <p className="tld__missing">{t('viewer.unavailable', { variant: t(mapType) })}</p>
             )}
           </section>
         </div>
@@ -1349,9 +1333,10 @@ export default function MapPage() {
       {navBackdrop}
       <div className="tldMain" aria-hidden={narrow && drawerOpen ? true : undefined}>
         {mapTopBar}
+        {locale !== 'en' && <div className="tldLocaleIntro"><h1>{t('site.homeTitle')}</h1><p>{t('site.homeIntro')}</p></div>}
         <section
           className={isDev ? 'tld__start tld__start--dev' : 'tld__start'}
-          aria-label="World map"
+          aria-label={t("World map")}
         >
           <div
             ref={startViewerRef}
@@ -1363,7 +1348,7 @@ export default function MapPage() {
               .join(' ')}
             tabIndex={0}
             role="application"
-            aria-label="World map. Drag to pan, pinch or use plus and minus to zoom, and use Fit to reset."
+            aria-label={t("World map. Drag to pan, pinch or use plus and minus to zoom, and use Fit to reset.")}
             onKeyDown={onViewerKeyDown}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
@@ -1389,7 +1374,7 @@ export default function MapPage() {
                 <img
                   ref={startImgRef}
                   src={startMapSrc}
-                  alt="Start map — drag to pan, scroll or pinch to zoom, tap a region to open it"
+                  alt={t("Start map — drag to pan, scroll or pinch to zoom, tap a region to open it")}
                   id="start-map-image"
                   draggable={false}
                   style={mobileStartMapWidth === null ? undefined : { width: '100%', maxWidth: 'none', maxHeight: 'none' }}
@@ -1412,7 +1397,7 @@ export default function MapPage() {
                       const [x1, y1, x2, y2] = a.coords
                       return (
                         <g key={a.id}>
-                          <title>{a.title}</title>
+                          <title>{t(a.title)}</title>
                           <rect
                             x={x1}
                             y={y1}
@@ -1433,7 +1418,7 @@ export default function MapPage() {
                   <LinkRectTool
                     imageRef={startImgRef}
                     mapPath={[]}
-                    mapTitle={titleForMapPath(maps, [])}
+                    mapTitle={t(titleForMapPath(maps, []))}
                     mapType={mapType}
                   />
                 )}
@@ -1441,7 +1426,7 @@ export default function MapPage() {
             </div>
           </div>
           {mapControls}
-          {showViewerHint && <p className="tldViewerHint">Tap a region • pinch or use +/− to zoom • Fit to reset</p>}
+          {showViewerHint && <p className="tldViewerHint">{t("Tap a region • pinch or use +/− to zoom • Fit to reset")}</p>}
         </section>
       </div>
     </main>
