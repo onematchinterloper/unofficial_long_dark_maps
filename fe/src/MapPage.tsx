@@ -1,3 +1,4 @@
+import LanguageMenu from './LanguageMenu'
 import { useLocale } from './useLocale'
 import { locales, localeInfo, localizedPath, unlocalizedPath } from './localization.mjs'
 import {
@@ -1176,12 +1177,7 @@ export default function MapPage() {
           to={href('/maps')}
         >{t("Maps")}</NavLink>
         <NavLink className={({ isActive }) => (isActive ? 'active' : '')} to={href('/starting-locations')}>{t("Starting locations")}</NavLink>
-        <label className="tldLanguageSwitch">
-          <span className="tld-sr-only">{t('Language')}</span>
-          <select value={locale} onChange={event => navigate(`${localizedPath(canonicalPath(routePath), event.target.value)}${location.search}${location.hash}`)}>
-            {locales.map(language => <option key={language.id} value={language.id} lang={language.id}>{language.flag} {language.label}</option>)}
-          </select>
-        </label>
+        <LanguageMenu />
       </nav>
     </header>
   )

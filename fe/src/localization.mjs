@@ -1,3 +1,17 @@
+import huPack from './locales/hu.json' with { type: 'json' }
+import huDirections from './starting-directions.hu.json' with { type: 'json' }
+import csPack from './locales/cs.json' with { type: 'json' }
+import csDirections from './starting-directions.cs.json' with { type: 'json' }
+import trPack from './locales/tr.json' with { type: 'json' }
+import trDirections from './starting-directions.tr.json' with { type: 'json' }
+import esPack from './locales/es.json' with { type: 'json' }
+import esDirections from './starting-directions.es.json' with { type: 'json' }
+import itPack from './locales/it.json' with { type: 'json' }
+import itDirections from './starting-directions.it.json' with { type: 'json' }
+import ukPack from './locales/uk.json' with { type: 'json' }
+import ukDirections from './starting-directions.uk.json' with { type: 'json' }
+import thPack from './locales/th.json' with { type: 'json' }
+import thDirections from './starting-directions.th.json' with { type: 'json' }
 import english from './locales/en.json' with { type: 'json' }
 import chinese from './locales/zh-Hans.json' with { type: 'json' }
 import korean from './locales/ko.json' with { type: 'json' }
@@ -14,9 +28,16 @@ export const locales = [
   { id: 'ko', flag: '🇰🇷', prefix: '/ko', label: '한국어', ogLocale: 'ko_KR' },
   { id: 'ja', flag: '🇯🇵', prefix: '/ja', label: '日本語', ogLocale: 'ja_JP' },
   { id: 'ru', flag: '🇷🇺', prefix: '/ru', label: 'Русский', ogLocale: 'ru_RU' },
+  { id: 'hu', flag: '🇭🇺', prefix: '/hu', label: 'Magyar', ogLocale: 'hu_HU' },
+  { id: 'cs', flag: '🇨🇿', prefix: '/cs', label: 'Čeština', ogLocale: 'cs_CZ' },
+  { id: 'tr', flag: '🇹🇷', prefix: '/tr', label: 'Türkçe', ogLocale: 'tr_TR' },
+  { id: 'es', flag: '🇪🇸', prefix: '/es', label: 'Español', ogLocale: 'es_ES' },
+  { id: 'it', flag: '🇮🇹', prefix: '/it', label: 'Italiano', ogLocale: 'it_IT' },
+  { id: 'uk', flag: '🇺🇦', prefix: '/uk', label: 'Українська', ogLocale: 'uk_UA' },
+  { id: 'th', flag: '🇹🇭', prefix: '/th', label: 'ไทย', ogLocale: 'th_TH' },
 ]
-export const localePacks = { en: english, 'zh-Hans': chinese, ko: korean, ja: japanese, ru: russian }
-export const directionPacks = { 'zh-Hans': zhDirections, ko: koDirections, ja: jaDirections, ru: ruDirections }
+export const localePacks = { en: english, 'zh-Hans': chinese, ko: korean, ja: japanese, ru: russian, hu: huPack, cs: csPack, tr: trPack, es: esPack, it: itPack, uk: ukPack, th: thPack }
+export const directionPacks = { 'zh-Hans': zhDirections, ko: koDirections, ja: jaDirections, ru: ruDirections, hu: huDirections, cs: csDirections, tr: trDirections, es: esDirections, it: itDirections, uk: ukDirections, th: thDirections }
 export function localeInfo(locale = 'en') {
   return locales.find(item => item.id === locale) ?? locales[0]
 }

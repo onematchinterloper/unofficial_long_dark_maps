@@ -1,8 +1,16 @@
+import { locales } from '../src/localization.mjs'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
 const maps = JSON.parse(readFileSync(new URL('../public/assets/js/maps.json', import.meta.url), 'utf8'))
+
+async function selectLanguage(page: Page, id: string) {
+  const language = locales.find(language => language.id === id)!
+  await page.locator('.tldLanguageSwitch__trigger').click()
+  await page.getByRole('menuitemradio', { name: language.label, exact: true }).click()
+}
+
 
 test('metadata matches available variants and follows client-side navigation', async ({ page, request }) => {
   const response = await request.get('/maps/region/mystery-lake/')
@@ -281,13 +289,13 @@ test('has no serious automated accessibility violations', async ({ page }) => {
 
 test('Chinese language switch preserves the page, query and fragment', async ({ page }) => {
   await page.goto('/maps/region/mystery-lake/?mode=interloper#map')
-  await page.getByRole('combobox').selectOption('zh-Hans')
+  await selectLanguage(page, 'zh-Hans')
   await expect(page).toHaveURL(/\/zh-hans\/maps\/region\/mystery-lake\/\?mode=interloper#map$/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
   await expect(page).toHaveTitle(/神秘湖 \(Mystery Lake\)/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('神秘湖 (Mystery Lake) 地图')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/zh-hans\/maps\/region\/mystery-lake\/$/)
-  await page.getByRole('combobox').selectOption('en')
+  await selectLanguage(page, 'en')
   await expect(page).toHaveURL(/\/maps\/region\/mystery-lake\/\?mode=interloper#map$/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page).toHaveTitle('Mystery Lake Map | The Long Dark')
@@ -310,15 +318,22 @@ for (const language of [
   { id: 'ko', name: '신비로운 호수', matches: '성냥', languageLabel: '언어', about: '소개 및 출처' },
   { id: 'ja', name: '謎の湖', matches: 'マッチ', languageLabel: '言語', about: 'このサイトと出典' },
   { id: 'ru', name: 'Загадочное озеро', matches: 'спички', languageLabel: 'Язык', about: 'О сайте и авторах' },
+  { id: 'hu', name: 'Rejtélyes-tó', matches: 'gyufát', languageLabel: 'Nyelv', about: 'Névjegy és készítők' },
+  { id: 'cs', name: 'Tajemné jezero', matches: 'zápalky', languageLabel: 'Jazyk', about: 'O webu a autoři' },
+  { id: 'tr', name: 'Gizemli Göl', matches: 'kibrit', languageLabel: 'Dil', about: 'Hakkında ve katkılar' },
+  { id: 'es', name: 'Lago Misterioso', matches: 'cerillas', languageLabel: 'Idioma', about: 'Acerca de y créditos' },
+  { id: 'it', name: 'Lago Misterioso', matches: 'fiammiferi', languageLabel: 'Lingua', about: 'Informazioni e crediti' },
+  { id: 'uk', name: 'Загадкове озеро', matches: 'сірники', languageLabel: 'Мова', about: 'Про сайт та авторів' },
+  { id: 'th', name: 'ทะเลสาบปริศนา', matches: 'ไม้ขีด', languageLabel: 'ภาษา', about: 'เกี่ยวกับและเครดิต' },
 ]) {
   test(`${language.id} localizes navigation, directions, metadata and About`, async ({ page }) => {
     await page.goto('/maps/region/mystery-lake/?mode=interloper#map')
-    await page.getByRole('combobox', { name: 'Language' }).selectOption(language.id)
+    await selectLanguage(page, language.id)
     await expect(page).toHaveURL(new RegExp(`/${language.id}/maps/region/mystery-lake/\\?mode=interloper#map$`))
     await expect(page.locator('html')).toHaveAttribute('lang', language.id)
     await expect(page.locator('title')).toContainText(language.name)
     await expect(page.getByRole('heading', { level: 1 })).toContainText(`${language.name} (Mystery Lake)`)
-    await expect(page.getByRole('combobox', { name: language.languageLabel })).toHaveValue(language.id)
+    await expect(page.locator('.tldLanguageSwitch__trigger')).toHaveAttribute('aria-label', `${language.languageLabel}: ${locales.find(item => item.id === language.id)!.label}`)
     await page.goto(`/${language.id}/starting-locations/interloper/ash-canyon/`)
     await expect(page.locator('.startingLocationPlaceholder__description').first()).toContainText(language.matches)
     await expect(page.locator('.startingLocationPlaceholder__description').first()).toContainText("Angler's Den")
@@ -326,9 +341,42 @@ for (const language of [
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(language.about)
     await expect(page.getByRole('link', { name: 'TLD Interactive Map', exact: true })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-    await page.getByRole('combobox').selectOption('en')
+    await selectLanguage(page, 'en')
     await expect(page).toHaveURL(/\/about\/$/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(page).toHaveTitle('About & Map Credits | Unofficial Long Dark Maps')
   })
 }
+
+
+test('language menu opens downward and stays in the viewport with the last language selected', async ({ page }) => {
+  await page.goto('/th/maps/')
+  const trigger = page.locator('.tldLanguageSwitch__trigger')
+  await expect(trigger).toContainText('ไทย')
+  await trigger.click()
+  const menu = page.getByRole('menu', { name: 'ภาษา', exact: true })
+  await expect(menu).toBeVisible()
+  const bounds = await menu.boundingBox()
+  const button = await trigger.boundingBox()
+  const viewport = page.viewportSize()!
+  expect(bounds!.y).toBeGreaterThanOrEqual(button!.y + button!.height)
+  expect(bounds!.x).toBeGreaterThanOrEqual(0)
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(viewport.width)
+  expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(viewport.height)
+  expect(await menu.evaluate(element => element.scrollHeight <= element.clientHeight)).toBe(true)
+  const columns = await menu.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length)
+  expect(columns).toBe(viewport.width >= 360 ? 2 : 1)
+  await expect(page.getByRole('menuitemradio', { name: 'ไทย', exact: true })).toBeFocused()
+  await page.keyboard.press('Home')
+  await expect(page.getByRole('menuitemradio', { name: 'English', exact: true })).toBeFocused()
+  await page.keyboard.press('End')
+  await expect(page.getByRole('menuitemradio', { name: 'ไทย', exact: true })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await selectLanguage(page, 'en')
+  await expect(page).toHaveURL(/\/maps\/$/)
+  await trigger.click()
+  await page.getByRole('link', { name: 'Unofficial Long Dark Maps', exact: true }).click()
+  await expect(page.getByRole('menu')).toHaveCount(0)
+})

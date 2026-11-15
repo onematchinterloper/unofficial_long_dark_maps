@@ -44,7 +44,7 @@ Use `CI=true` so the Vite `base` matches GitHub Pages (`/unofficial_long_dark_ma
 The production build generates `fe/dist/sitemap.xml` with preferred canonical routes and an
 identical `sitemap2.xml` compatibility copy for older submissions.
 
-All 361 route documents are available, with 270 preferred URLs across five
+All 746 route documents are available, with 648 preferred URLs across twelve
 languages listed in the sitemap. The homepage and legacy aliases point to the same
 canonical URLs in generated HTML and React, and browser redirects preserve
 query parameters and fragments. Generated pages include navigation, map images
@@ -81,10 +81,17 @@ English remains the default. Each translated version has 54 canonical pages:
 | Korean | `/ko/` | `/ko/maps/` |
 | Japanese | `/ja/` | `/ja/maps/` |
 | Russian | `/ru/` | `/ru/maps/` |
+| Hungarian | `/hu/` | `/hu/maps/` |
+| Czech | `/cs/` | `/cs/maps/` |
+| Turkish | `/tr/` | `/tr/maps/` |
+| Spanish | `/es/` | `/es/maps/` |
+| Italian | `/it/` | `/it/maps/` |
+| Ukrainian | `/uk/` | `/uk/maps/` |
+| Thai | `/th/` | `/th/maps/` |
 
 `fe/src/localization.mjs` defines the locale registry and shared translation,
 path, and metadata helpers. Translation dictionaries live in `fe/src/locales/`.
-Starting directions live in `fe/src/starting-directions.{zh,ko,ja,ru}.json`, keyed
+Starting directions live in `fe/src/starting-directions.<language>.json`, keyed
 by the original English descriptions. Build checks flag missing translations
 when the source directions, map names, or shared UI keys change.
 
@@ -101,7 +108,12 @@ Community terminology was checked against these references where available:
 Other names, UI copy, and directions are project translations and may need
 native-speaker corrections. English landmark names remain in the directions.
 
-The build generates 270 canonical pages plus the existing English aliases.
+The build generates 648 canonical pages plus the existing English aliases.
 Every canonical page has a self-canonical URL and reciprocal `en`, `zh-Hans`,
-`ko`, `ja`, `ru`, and `x-default` alternate links. Translated navigation and
+`ko`, `ja`, `ru`, `hu`, `cs`, `tr`, `es`, `it`, `uk`, `th`, and `x-default` alternate links. Translated navigation and
 starting directions are available in generated HTML before JavaScript runs.
+
+The seven additional language packs (Hungarian, Czech, Turkish, Spanish,
+Italian, Ukrainian, and Thai) are project translations, including place names.
+They were not extracted from official game localization data. Every map name
+keeps its English counterpart, and original landmark names remain in the guides.

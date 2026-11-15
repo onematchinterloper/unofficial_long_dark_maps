@@ -1,4 +1,4 @@
-export type LocaleId = 'en' | 'zh-Hans' | 'ko' | 'ja' | 'ru'
+export type LocaleId = 'en' | 'zh-Hans' | 'ko' | 'ja' | 'ru' | 'hu' | 'cs' | 'tr' | 'es' | 'it' | 'uk' | 'th'
 export type MetadataOptions = { pageType?: string; title?: string; parentTitle?: string; modeId?: string; images?: Record<string, string | undefined>; locale?: string }
 export const locales: { id: LocaleId; flag: string; prefix: string; label: string; ogLocale: string }[]
 export function localeInfo(locale?: string): (typeof locales)[number]

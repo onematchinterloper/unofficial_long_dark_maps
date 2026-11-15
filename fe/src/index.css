@@ -1654,9 +1654,12 @@ html:not([lang="en"]) .tldMenu__row {
   gap: 8px;
   padding: 4px 10px;
 }
-.tldLanguageSwitch select {
-  max-width: 160px;
-  padding: 7px 8px;
+.tldLanguageSwitch__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 10px;
   border: 1px solid #68604a;
   border-radius: 6px;
   background: #242424;
@@ -1664,9 +1667,67 @@ html:not([lang="en"]) .tldMenu__row {
   font: inherit;
   cursor: pointer;
 }
-.tldLanguageSwitch select:focus-visible {
+.tldLanguageFlag {
+  display: inline-flex;
+  flex: 0 0 22px;
+  width: 22px;
+  align-items: center;
+  justify-content: center;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 18px;
+  line-height: 1;
+}
+.tldLanguageMenu .tldLanguageFlag {
+  flex-basis: 36px;
+  width: 36px;
+  font-size: 32px;
+}
+.tldLanguageSwitch__chevron { font-size: 0.8rem; }
+.tldLanguageSwitch__trigger:focus-visible {
   outline: 2px solid #ffd278;
   outline-offset: 2px;
+}
+.tldLanguageMenu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  position: fixed;
+  z-index: 2000;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border: 1px solid #68604a;
+  border-radius: 10px;
+  background: #202020;
+  color: #fff;
+  box-shadow: 0 12px 32px #0008;
+}
+.tldLanguageMenu a {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  box-sizing: border-box;
+  padding: 10px;
+  border-radius: 6px;
+  color: #eee;
+  text-decoration: none;
+  font: inherit;
+  font-size: 1.05rem;
+}
+.tldLanguageMenu a > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+.tldLanguageMenu a:hover,
+.tldLanguageMenu a:focus-visible {
+  outline: none;
+  background: #3a3a3a;
+  color: #fff;
+}
+.tldLanguageMenu a[aria-checked="true"] { color: #ffd278; }
+.tldLanguageMenu__check { margin-left: auto; }
+@media (max-width: 359px) {
+  .tldLanguageMenu { grid-template-columns: minmax(0, 1fr); }
 }
 .tldLocaleIntro {
   flex: 0 0 auto;
