@@ -42,11 +42,13 @@ Use `CI=true` so the Vite `base` matches GitHub Pages (`/unofficial_long_dark_ma
 ## Sitemap and Search Console
 
 Before both `npm run dev` and `npm run build`, the pipeline regenerates
-`fe/public/sitemap.xml` with preferred canonical routes. Vite serves this file
-directly during development and copies it unchanged into `fe/dist/` for
-production. The generated public file is ignored by Git.
+`fe/public/sitemap.xml` and `fe/public/sitemap.txt` with the same preferred
+canonical routes. XML contains only URL entries; plain text contains one URL
+per line. Vite serves both files directly during development and copies them
+unchanged into `fe/dist/` for production. Both generated files are ignored by Git.
 
-Local sitemap: `http://localhost:5173/sitemap.xml`.
+Local sitemaps: `http://localhost:5173/sitemap.xml` and
+`http://localhost:5173/sitemap.txt`.
 To regenerate public assets manually, run `npm run generate:assets` from `fe/`.
 Sitemap generation needs no previous build. After Vite builds, the separate
 `generate-pages.mjs` script creates the crawlable route documents.
@@ -66,8 +68,9 @@ descriptions, and URLs update alongside the canonical URL during navigation.
 
 For the Search Console property
 `https://onematchinterloper.github.io/unofficial_long_dark_maps/`, enter
-`sitemap.xml` without a leading slash. The full sitemap URL is
-`https://onematchinterloper.github.io/unofficial_long_dark_maps/sitemap.xml`.
+`sitemap.xml` or `sitemap.txt` without a leading slash. The deployed URLs are
+`https://onematchinterloper.github.io/unofficial_long_dark_maps/sitemap.xml` and
+`https://onematchinterloper.github.io/unofficial_long_dark_maps/sitemap.txt`.
 
 Search engines read the domain-root `robots.txt`, maintained in the sibling
 `onematchinterloper.github.io` repository. That file points to this project's

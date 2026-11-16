@@ -10,6 +10,11 @@ assert.equal(readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'ut
   'sitemap.xml must be generated in public and copied unchanged into dist')
 
 const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1])
+const textSitemap = readFileSync(new URL('../dist/sitemap.txt', import.meta.url), 'utf8')
+assert.equal(readFileSync(new URL('../public/sitemap.txt', import.meta.url), 'utf8'), textSitemap,
+  'sitemap.txt must be copied unchanged into dist')
+assert.deepEqual(textSitemap.trimEnd().split('\n'), sitemapUrls,
+  'text and XML sitemaps must list the same canonical URLs in the same order')
 
 assert.deepEqual(locales.map(language => language.id), ['en', 'zh-Hans', 'ko', 'ja', 'ru', 'hu', 'cs', 'tr', 'es', 'it', 'uk', 'th'])
 assert.equal(routes.length, 141 + (locales.length - 1) * 55, 'expected app routes, starting-location routes, legacy aliases, and map routes')
@@ -75,6 +80,7 @@ assert.match(notFound, /<meta name="robots" content="noindex"/)
 assert.match(notFound, /<title>Map Not Found \| Unofficial Long Dark Maps<\/title>/)
 const robots = readFileSync(new URL('../dist/robots.txt', import.meta.url), 'utf8')
 assert.match(robots, /Sitemap: https:\/\/onematchinterloper\.github\.io\/unofficial_long_dark_maps\/sitemap\.xml/)
+assert.ok(robots.includes('Sitemap: https://onematchinterloper.github.io/unofficial_long_dark_maps/sitemap.txt'))
 
 console.log(`build integrity: ${routes.length} documents, ${sitemapUrls.length} canonical URLs, static content, and 404 passed`)
 
