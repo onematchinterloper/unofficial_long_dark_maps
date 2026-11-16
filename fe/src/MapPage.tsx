@@ -376,7 +376,7 @@ export default function MapPage() {
       : `${sectionRoot}/region/${encodeURIComponent(rid)}/${encodeURIComponent(lid)}`
 
   const inViewer = mapPath.length > 0
-  const maxZoom = inViewer ? 6 : 10
+  const maxZoom = 15
 
   const base = import.meta.env.BASE_URL
   const startMapSrc = `${base}assets/img/homemap.webp`
