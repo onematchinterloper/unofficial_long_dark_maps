@@ -1101,6 +1101,7 @@ export default function MapPage() {
 
       <div className="tldMenu__section tldMenu__section--about">
         <NavLink className="tldMenu__item" to={href('/about')}>{t("About & credits")}</NavLink>
+        <a className="tldMenu__item" href={`${import.meta.env.BASE_URL}sitemap.html`}>Sitemap</a>
       </div>
       {!narrow && !effectiveMenuCollapsed && (
         <div

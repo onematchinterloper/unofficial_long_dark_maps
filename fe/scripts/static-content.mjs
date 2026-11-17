@@ -10,7 +10,7 @@ export function staticContent(route, { maps, startingGroups, baseUrl }) {
   startingGroups = localizeStartingGroups(startingGroups, locale)
   const link = (path, label) => `<a href="${escapeHtml(baseUrl + localizedPath(path, locale))}">${escapeHtml(t(label))}</a>`
   const image = (url, label) => `<a href="${escapeHtml(url)}"><img src="${escapeHtml(url)}" alt="${escapeHtml(label)}" loading="lazy" /></a>`
-  const navigation = `<nav aria-label="Main navigation">${link('/maps/', 'Maps')} · ${link('/starting-locations/', 'Starting locations')} · ${link('/about/', 'About & credits')}</nav>`
+  const navigation = `<nav aria-label="Main navigation">${link('/maps/', 'Maps')} · ${link('/starting-locations/', 'Starting locations')} · ${link('/about/', 'About & credits')} · <a href="${escapeHtml(baseUrl)}/sitemap.html">Sitemap</a></nav>`
   const catalog = group => `<ul>${Object.entries(group).map(([id, node]) => `<li>${link(`/maps/region/${encodeURIComponent(id)}/`, node.title ?? id)}</li>`).join('')}</ul>`
   let content = ''
   if (route.pageType === 'home') {

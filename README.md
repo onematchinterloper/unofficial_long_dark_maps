@@ -41,6 +41,11 @@ Use `CI=true` so the Vite `base` matches GitHub Pages (`/unofficial_long_dark_ma
 
 ## Sitemap and Search Console
 
+A plain HTML directory at `sitemap.html` lists all preferred pages grouped by
+language. It is generated with the XML and text sitemaps and linked from the menu.
+Submit `sitemap.xml` to Google Search Console; Google Analytics does not submit
+pages for indexing.
+
 Before both `npm run dev` and `npm run build`, the pipeline regenerates
 `fe/public/sitemap.xml` and `fe/public/sitemap.txt` with the same preferred
 canonical routes. XML contains only URL entries; plain text contains one URL

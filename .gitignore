@@ -10,3 +10,5 @@ dist/
 # Generated before development and production builds.
 fe/public/sitemap.xml
 fe/public/sitemap.txt
+
+fe/public/sitemap.html
