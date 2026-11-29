@@ -17,13 +17,15 @@ assert.deepEqual(textSitemap.trimEnd().split('\n'), sitemapUrls,
   'text and XML sitemaps must list the same canonical URLs in the same order')
 
 assert.deepEqual(locales.map(language => language.id), ['en', 'zh-Hans', 'ko', 'ja', 'ru', 'hu', 'cs', 'tr', 'es', 'it', 'uk', 'th'])
-assert.equal(routes.length, 141 + (locales.length - 1) * 55, 'expected app routes, starting-location routes, legacy aliases, and map routes')
+const englishRoutes = routes.filter(route => (route.locale ?? 'en') === 'en')
+const englishCanonicalRoutes = englishRoutes.filter(route => route.path === route.canonicalPath)
+assert.equal(routes.length, englishRoutes.length + (locales.length - 1) * (englishCanonicalRoutes.length + 1), 'expected translated canonical routes and language roots')
 assert.equal(new Set(routes.map(route => route.path)).size, routes.length, 'route paths must be unique')
 for (const path of ['/maps/', '/maps/region/ash-canyon/', '/starting-locations/', '/starting-locations/misery/pleasant-valley/', '/starting-locations/interloper/ash-canyon/']) {
   assert.ok(routes.some(route => route.path === path), `route manifest is missing ${path}`)
 }
 const canonicalRoutes = routes.filter(route => route.path === route.canonicalPath)
-assert.equal(sitemapUrls.length, locales.length * 54, 'sitemap must contain only preferred pages, not aliases')
+assert.equal(sitemapUrls.length, locales.length * englishCanonicalRoutes.length, 'sitemap must contain only preferred pages, not aliases')
 assert.equal(sitemapUrls.length, canonicalRoutes.length)
 assert.equal(new Set(sitemapUrls).size, sitemapUrls.length, 'sitemap URLs must be unique')
 const primaryPages = canonicalRoutes.map(route => readFileSync(new URL(`../dist${route.filePath}index.html`, import.meta.url), 'utf8'))
@@ -91,7 +93,7 @@ const sourceGroups = JSON.parse(readFileSync(new URL('../public/assets/js/starti
 const scripts = { 'zh-Hans': /[\u4e00-\u9fff]/, ko: /[\uac00-\ud7af]/, ja: /[\u3040-\u30ff\u4e00-\u9fff]/, ru: /[\u0400-\u04ff]/, uk: /[\u0400-\u04ff]/, th: /[\u0e00-\u0e7f]/, hu: /[a-zA-ZÀ-ž]/, cs: /[a-zA-ZÀ-ž]/, tr: /[a-zA-ZÀ-ž]/, es: /[a-zA-ZÀ-ž]/, it: /[a-zA-ZÀ-ž]/ }
 for (const language of locales) {
   const pages = canonicalRoutes.filter(route => (route.locale ?? 'en') === language.id)
-  assert.equal(pages.length, 54, `${language.id} needs all preferred pages`)
+  assert.equal(pages.length, englishCanonicalRoutes.length, `${language.id} needs all preferred pages`)
   for (const route of pages) {
     const html = readFileSync(new URL(`../dist${route.filePath}index.html`, import.meta.url), 'utf8')
     assert.ok(html.includes(`<html lang="${language.id}">`))
@@ -101,7 +103,7 @@ for (const language of locales) {
       assert.ok(html.includes(`<link rel="alternate" hreflang="${alternate.id}" href="${origin}${path}"`), `${route.path} is missing its ${alternate.id} alternate`)
       assert.equal(unlocalizedPath(path), unlocalizedPath(route.path))
     }
-    for (const alternate of locales) assert.ok(html.includes(`>${alternate.flag} ${alternate.label}</a>`), `${route.path} needs a visible ${alternate.id} language link`)
+    for (const alternate of locales) assert.ok(html.includes(`<img class="tldLanguageFlag" src="/unofficial_long_dark_maps/assets/flags/${alternate.flag}.svg" alt="" aria-hidden="true" /> ${alternate.label}</a>`), `${route.path} needs a visible ${alternate.id} language link`)
     if (language.id === 'en') continue
     const script = scripts[language.id]
     assert.match(html.match(/<title>(.*?)<\/title>/)[1], script)

@@ -48,6 +48,6 @@ export function staticContent(route, { maps, startingGroups, baseUrl }) {
     if (locationId) content += `<p>${link(`/maps/region/${encodeURIComponent(regionId)}/`, `${t('Back to')} ${t(region.title)}`)}</p>`
     else if (region?.locations) content += `<h2>${t('Sub-maps')}</h2><ul>${Object.entries(region.locations).map(([id, node]) => `<li>${link(`/maps/region/${encodeURIComponent(regionId)}/${encodeURIComponent(id)}/`, node.title ?? id)}</li>`).join('')}</ul>`
   }
-  const switcher = `<nav aria-label="${escapeHtml(t('Language'))}">${locales.map(language => `<a lang="${language.id}" hreflang="${language.id}" href="${escapeHtml(baseUrl + localizedPath(route.canonicalPath ?? route.path, language.id))}"${language.id === locale ? ' aria-current="page"' : ''}>${language.flag} ${language.label}</a>`).join(' · ')}</nav>`
+  const switcher = `<nav aria-label="${escapeHtml(t('Language'))}">${locales.map(language => `<a lang="${language.id}" hreflang="${language.id}" href="${escapeHtml(baseUrl + localizedPath(route.canonicalPath ?? route.path, language.id))}"${language.id === locale ? ' aria-current="page"' : ''}><img class="tldLanguageFlag" src="${escapeHtml(baseUrl)}/assets/flags/${language.flag}.svg" alt="" aria-hidden="true" /> ${language.label}</a>`).join(' · ')}</nav>`
   return `${navigation}${switcher}${content}`
 }
