@@ -38,6 +38,14 @@
     "about.gameDescription": "The Long Dark is a single-player survival game by Hinterland Studio, set in the frozen Canadian wilderness after a geomagnetic disaster. On Great Bear Island, players search for food, water, shelter, and supplies while managing hunger, thirst, fatigue, and cold. Changing weather and dangerous wildlife make every journey a test of planning and resourcefulness.",
     "about.gameMaps": "Learning the landscape is part of survival. This unofficial map viewer brings community-made The Long Dark maps together to help you explore regions, find connecting routes, and recognise landmarks. Our Interloper and Misery starting-location guides pair screenshots with maps and directions to help you get oriented at the beginning of a run.",
     "about.gameOfficial": "Official The Long Dark website",
-    "site.mapIntroToggle": "Map info"
+    "site.mapIntroToggle": "Map info",
+    "mapGuide.title": "Place names",
+    "mapGuide.trigger": "Place names",
+    "mapGuide.close": "Close place names",
+    "mapGuide.order": "Name order",
+    "mapGuide.keyPlaces": "Key places and buildings",
+    "mapGuide.navigationLandmarks": "Navigation landmarks",
+    "mapGuide.commonLabels": "Common place labels",
+    "mapGuide.note": "Resource names and small map symbols keep their original labels. See the map legend or wiki."
   }
 }

@@ -1,6 +1,6 @@
 import LanguageMenu from './LanguageMenu'
 import { useLocale } from './useLocale'
-import { locales, localeInfo, localizedPath, unlocalizedPath } from './localization.mjs'
+import { locales, localeInfo, localizedNameValue, localizedPath, unlocalizedPath } from './localization.mjs'
 import {
   useEffect,
   useLayoutEffect,
@@ -31,6 +31,84 @@ import { pageMetadata } from './page-metadata.mjs'
 
 const NARROW_LAYOUT_MQ = '(max-width: 1023px)'
 const MIN_MENU_WIDTH = 240
+const REGION_PLACE_NAMES: Record<string, { group: 'key' | 'landmark' | 'generic'; english: string }[]> = {
+  'mystery-lake': [
+    { group: 'key', english: 'Camp Office' }, { group: 'key', english: 'Carter Hydro Dam' }, { group: 'key', english: "Trapper's Cabin" },
+    { group: 'landmark', english: "Alan's Cave" }, { group: 'landmark', english: "Dave's Quiet Clearing" }, { group: 'landmark', english: "Max's Last Stand" }, { group: 'landmark', english: 'Forestry Lookout' }, { group: 'landmark', english: 'Destroyed Lookout' }, { group: 'landmark', english: 'Logging Camp' }, { group: 'landmark', english: 'Train Loading Area' }, { group: 'landmark', english: 'Derailment' }, { group: 'landmark', english: 'Frozen Creek' }, { group: 'landmark', english: 'Deadfall Area' }, { group: 'landmark', english: 'Lake Overlook' }, { group: 'landmark', english: 'Lake Trail' }, { group: 'landmark', english: 'Lake Cabins' }, { group: 'landmark', english: 'Unnamed Pond' },
+    { group: 'generic', english: 'Cave' }, { group: 'generic', english: 'Cabin' }, { group: 'generic', english: "Hunter's blind" }, { group: 'generic', english: 'Trailers' },
+  ],
+  'coastal-highway': [
+    { group: 'key', english: 'Quonset Garage' }, { group: 'key', english: 'Coastal Townsite' }, { group: 'landmark', english: 'Jackrabbit Island' }, { group: 'landmark', english: "Misanthrope's Homestead" }, { group: 'key', english: 'Fishing Camp' }, { group: 'landmark', english: 'Log Sort' }, { group: 'landmark', english: 'Abandoned Lookout' }, { group: 'landmark', english: 'Rockfall' },
+    { group: 'generic', english: 'Cabin' }, { group: 'generic', english: 'Fishing Hut' }, { group: 'generic', english: 'Trailers' },
+  ],
+  'pleasant-valley': [
+    { group: 'key', english: 'Pleasant Valley Farmstead' }, { group: 'key', english: "Thomson's Crossing" }, { group: 'landmark', english: 'Community Hall' }, { group: 'landmark', english: 'Rural Store' }, { group: 'key', english: 'Signal Hill' }, { group: 'landmark', english: "Draft Dodger's Cabin" }, { group: 'landmark', english: 'Lonely Homestead' }, { group: 'landmark', english: "Skeeter's Ridge" }, { group: 'landmark', english: 'Three Strikes Farmstead' }, { group: 'key', english: 'Barn' }, { group: 'landmark', english: 'Plane Crash' },
+    { group: 'generic', english: 'Cave' }, { group: 'generic', english: 'Cabin' }, { group: 'generic', english: 'Farmhouse' }, { group: 'generic', english: 'Trailers' }, { group: 'generic', english: "Hunter's Blind" },
+  ],
+  'desolation-point': [
+    { group: 'key', english: 'Hibernia Processing' }, { group: 'key', english: 'Riken' }, { group: 'landmark', english: 'Stone Church' }, { group: 'landmark', english: 'Lighthouse' }, { group: 'landmark', english: "Katie's Secluded Corner" }, { group: 'landmark', english: "Matt's Truck" },
+    { group: 'generic', english: 'Cabin' }, { group: 'generic', english: 'Fishing Hut' },
+  ],
+  'timberwolf-mountain': [
+    { group: 'key', english: "Mountaineer's Hut" }, { group: 'key', english: 'Summit' }, { group: 'landmark', english: "Andre's Peak" }, { group: 'landmark', english: 'Wing' }, { group: 'landmark', english: 'Deer Clearing' }, { group: 'landmark', english: 'Echo Ravine' }, { group: 'landmark', english: 'Crystal Lake' },
+    { group: 'generic', english: 'Cave' }, { group: 'generic', english: 'Cabin' },
+  ],
+  'forlorn-muskeg': [
+    { group: 'key', english: 'Old Spence Family Homestead' }, { group: 'landmark', english: "Poacher's Camp" }, { group: 'landmark', english: 'Marsh Ridge' }, { group: 'landmark', english: 'Shortwave Tower' }, { group: 'landmark', english: 'Forlorn Muskeg Train Loading Area' },
+    { group: 'generic', english: 'Cave' }, { group: 'generic', english: 'Fishing Hut' }, { group: 'generic', english: 'High Blind' }, { group: 'generic', english: 'Low Blind' },
+  ],
+  'broken-railroad': [
+    { group: 'key', english: 'Maintenance Yard' }, { group: 'key', english: 'Hunting Lodge' }, { group: 'landmark', english: 'Broken Bridge' }, { group: 'landmark', english: 'Derailment' }, { group: 'landmark', english: 'Railyard' },
+    { group: 'generic', english: 'Cabin' }, { group: 'generic', english: 'Trailer' }, { group: 'generic', english: "Hunter's Blind" },
+  ],
+  'mountain-town': [
+    { group: 'key', english: "Grey Mother's House" }, { group: 'key', english: 'Paradise Meadows Farm' }, { group: 'landmark', english: 'Milton' }, { group: 'landmark', english: 'Milton Credit Union' }, { group: 'landmark', english: 'Orca Gas Station' }, { group: 'landmark', english: 'Milton Park' }, { group: 'landmark', english: 'Spruce Falls Bridge' }, { group: 'landmark', english: 'Picnic Area' },
+    { group: 'generic', english: 'Cave' }, { group: 'generic', english: 'Cabin' }, { group: 'generic', english: 'Trailers' },
+  ],
+  'hushed-river-valley': [
+    { group: 'landmark', english: 'Monolith Lake' }, { group: 'landmark', english: 'Stairsteps Lake' }, { group: 'landmark', english: 'Hushed River' }, { group: 'landmark', english: 'Many Falls Vista' }, { group: 'landmark', english: 'Mysterious Signal Fire' }, { group: 'landmark', english: 'Valley Cave' },
+    { group: 'generic', english: 'Cave' },
+  ],
+  'bleak-inlet': [
+    { group: 'key', english: 'Cannery' }, { group: 'key', english: 'Cannery Worker Residences' }, { group: 'key', english: 'Echo One Radio Tower' }, { group: 'landmark', english: 'Sawmill' }, { group: 'landmark', english: 'Broken Lighthouse' }, { group: 'landmark', english: 'Pensive Lookout' }, { group: 'landmark', english: 'Frozen Delta' }, { group: 'landmark', english: 'Last Resort Cannery' },
+    { group: 'generic', english: 'Cabin' }, { group: 'generic', english: 'Fishing Hut' }, { group: 'generic', english: 'Trailers' }, { group: 'generic', english: "Hunter's Blind" },
+  ],
+  'ash-canyon': [
+    { group: 'key', english: "Angler's Den" }, { group: 'key', english: "Foreman's Retreat" }, { group: 'landmark', english: "Miner's Folly" }, { group: 'key', english: "Homesteader's Respite" }, { group: 'landmark', english: 'Bitter Marsh' }, { group: 'landmark', english: 'Deer Clearing' }, { group: 'landmark', english: 'Stone Shelf' },
+    { group: 'generic', english: 'Cave' }, { group: 'generic', english: 'Cabin' },
+  ],
+  'blackrock': [
+    { group: 'key', english: 'Blackrock Prison' }, { group: 'key', english: "Cook's Farm" }, { group: 'key', english: "Bricklayer's Retreat" }, { group: 'landmark', english: 'Last Prospect' }, { group: 'landmark', english: 'Old Substation' }, { group: 'landmark', english: 'Stone Arch' }, { group: 'landmark', english: 'Power Plant' },
+    { group: 'generic', english: 'Cave' }, { group: 'generic', english: 'Cabin' }, { group: 'generic', english: 'Trailer' },
+  ],
+  'transfer-pass': [
+    { group: 'key', english: 'Last Stop' }, { group: 'landmark', english: 'Train Loading Area' }, { group: 'landmark', english: 'Transfer Pass Lookout' }, { group: 'landmark', english: 'Derailment' },
+    { group: 'generic', english: 'Cave' }, { group: 'generic', english: 'Cabin' },
+  ],
+  'forsaken-airfield': [
+    { group: 'key', english: 'Forsaken Airfield' }, { group: 'key', english: 'Hangar' }, { group: 'landmark', english: 'Mindful Cabin' }, { group: 'landmark', english: 'Island Cottage' }, { group: 'landmark', english: "Junker's Paddock" }, { group: 'landmark', english: 'Drift Island' }, { group: 'landmark', english: 'Airfield Control Tower' }, { group: 'landmark', english: 'Runway' },
+    { group: 'generic', english: 'Cabin' }, { group: 'generic', english: 'Trailers' }, { group: 'generic', english: "Hunter's Blind" },
+  ],
+  'zone-of-contamination': [
+    { group: 'landmark', english: "Justy's Hovel" }, { group: 'key', english: 'Idle Camp' }, { group: 'key', english: 'Concentrator' }, { group: 'key', english: 'Langston Mine' }, { group: 'landmark', english: 'Old Settlement' }, { group: 'landmark', english: 'Final Approach' }, { group: 'landmark', english: 'Poisoned River' }, { group: 'landmark', english: 'Airfield' },
+    { group: 'generic', english: 'Cabin' }, { group: 'generic', english: 'Trailers' },
+  ],
+  'sundered-pass': [
+    { group: 'key', english: 'Weather Station' }, { group: 'landmark', english: 'Final Refuge' }, { group: 'landmark', english: 'Placid Notch' }, { group: 'landmark', english: "Ambler's Lake" }, { group: 'landmark', english: "Giant's Thumbprint" }, { group: 'landmark', english: 'Seedling Spring' }, { group: 'landmark', english: 'Old Settlement' }, { group: 'key', english: 'Last Lonely House' }, { group: 'landmark', english: "Lotte's Rest" }, { group: 'landmark', english: 'Second Pillar' }, { group: 'landmark', english: 'High Peak Plateau' },
+    { group: 'key', english: 'Cabin' }, { group: 'generic', english: 'Fishing Hut' }, { group: 'generic', english: 'Refuge Cabin' },
+  ],
+  'port-remnant': [
+    { group: 'key', english: 'Port Remnant Lighthouse' }, { group: 'key', english: 'Desecrated Church' }, { group: 'landmark', english: 'Whale Bone Shrine' }, { group: 'landmark', english: 'Wrecked Boat' }, { group: 'generic', english: 'Stone Cabin' }, { group: 'generic', english: 'Pier Cabins' },
+  ],
+}
+
+function sortedRegionPlaceNames(region: string, group: 'key' | 'landmark' | 'generic', direction: 'en-local' | 'local-en', locale: string) {
+  const collator = new Intl.Collator(direction === 'en-local' ? 'en' : locale === 'zh-Hans' ? 'zh-Hans-u-co-pinyin' : locale, { sensitivity: 'base' })
+  return (REGION_PLACE_NAMES[region] ?? [])
+    .map((entry) => ({ ...entry, local: localizedNameValue(entry.english, locale) }))
+    .filter((entry) => entry.group === group && entry.local)
+    .sort((a, b) => collator.compare(direction === 'en-local' ? a.english : a.local!, direction === 'en-local' ? b.english : b.local!))
+}
 
 function desktopMenuMaxWidth() {
   return typeof window === 'undefined' ? 520 : Math.max(320, Math.round(window.innerWidth * 0.3))
@@ -332,6 +410,8 @@ export default function MapPage() {
   const [catalogStatus, setCatalogStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [imageStatus, setImageStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [imageRetry, setImageRetry] = useState(0)
+  const [placeNameOrder, setPlaceNameOrder] = useState<'en-local' | 'local-en'>('en-local')
+  const [placeGuideOpen, setPlaceGuideOpen] = useState(() => !narrow)
   const [menuCollapsed, setMenuCollapsed] = useState(() => readMenuCollapsedFromCookie())
   const [menuWidth, setMenuWidth] = useState(() =>
     Math.min(desktopMenuMaxWidth(), Math.max(MIN_MENU_WIDTH, readMenuWidthFromCookie())),
@@ -368,6 +448,7 @@ export default function MapPage() {
     if (!locationId) return [regionId]
     return [regionId, locationId]
   }, [regionId, locationId])
+  const showPlaceGuide = locale !== 'en' && mapPath.length === 1 && (REGION_PLACE_NAMES[mapPath[0]] ?? []).some((entry) => localizedNameValue(entry.english, locale))
 
   const sectionRoot = href(isStartingSection ? '/starting-locations' : '/maps')
   const startingModeForRegion = (id: string, modeOverride?: string) =>
@@ -1272,7 +1353,10 @@ export default function MapPage() {
         <div className="tldMain" aria-hidden={narrow && drawerOpen ? true : undefined}>
           {mapTopBar}
           {locale !== 'en' && <details className="tldLocaleIntro" open={!narrow}><summary><h1>{t('site.mapHeading', { name: t(viewerTitle) })}</h1><span className="tldLocaleIntro__toggleLabel">{t('site.mapIntroToggle')}</span></summary><p>{t('site.mapIntro')}</p></details>}
-          <section className="tld__viewer" aria-label={t("Map viewer")}>
+          <section className={['tld__viewer', showPlaceGuide && placeGuideOpen && 'tld__viewer--placeGuide'].filter(Boolean).join(' ')} aria-label={t("Map viewer")}>
+            {showPlaceGuide && !placeGuideOpen && (
+              <button className="tldPlaceNameGuide__trigger" type="button" aria-expanded="false" onClick={() => setPlaceGuideOpen(true)}>{t('mapGuide.trigger')}</button>
+            )}
             {selectedMapUrl ? (
               <>
                 <div
@@ -1354,6 +1438,46 @@ export default function MapPage() {
               </div>
             ) : (
               <p className="tld__missing">{t('viewer.unavailable', { variant: t(mapType) })}</p>
+            )}
+            {showPlaceGuide && placeGuideOpen && (
+              <aside className="tldPlaceNameGuide" aria-label={t('mapGuide.title')}>
+                <div className="tldPlaceNameGuide__heading">
+                  <strong>{t('mapGuide.title')}</strong>
+                  <button type="button" aria-label={t('mapGuide.close')} onClick={() => setPlaceGuideOpen(false)}>×</button>
+                </div>
+                <div className="tldPlaceNameGuide__direction" role="group" aria-label={t('mapGuide.order')}>
+                  <button type="button" aria-pressed={placeNameOrder === 'en-local'} onClick={() => setPlaceNameOrder('en-local')}>{`EN → ${locale === 'zh-Hans' ? 'ZH' : locale.toUpperCase()}`}</button>
+                  <button type="button" aria-pressed={placeNameOrder === 'local-en'} onClick={() => setPlaceNameOrder('local-en')}>{`${locale === 'zh-Hans' ? 'ZH' : locale.toUpperCase()} → EN`}</button>
+                </div>
+                <div className="tldPlaceNameGuide__tiers">
+                  {([
+                    { id: 'key', title: t('mapGuide.keyPlaces') },
+                    { id: 'landmark', title: t('mapGuide.navigationLandmarks') },
+                    { id: 'generic', title: t('mapGuide.commonLabels') },
+                  ] as const).filter((tier) => sortedRegionPlaceNames(mapPath[0], tier.id, placeNameOrder, locale).length > 0).map((tier) => (
+                    <section className={`tldPlaceNameGuide__tier tldPlaceNameGuide__tier--${tier.id}`} key={tier.id}>
+                      <h3>{tier.title}</h3>
+                      <table className="tldPlaceNameGuide__table" aria-label={tier.title}>
+                        <thead>
+                          <tr>
+                            <th scope="col">{placeNameOrder === 'en-local' ? 'English' : localeInfo(locale).label}</th>
+                            <th scope="col">{placeNameOrder === 'en-local' ? localeInfo(locale).label : 'English'}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sortedRegionPlaceNames(mapPath[0], tier.id, placeNameOrder, locale).map((entry) => (
+                            <tr key={entry.english}>
+                              <td>{placeNameOrder === 'en-local' ? entry.english : entry.local}</td>
+                              <td>{placeNameOrder === 'en-local' ? entry.local : entry.english}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </section>
+                  ))}
+                </div>
+                <p className="tldPlaceNameGuide__note">{t('mapGuide.note')}</p>
+              </aside>
             )}
           </section>
         </div>

@@ -54,8 +54,11 @@ export function localizedPath(path, locale = 'en') {
 // Names use community terminology where checked. The remaining names and copy
 // are project translations, not an extraction of official localization files.
 // English stays visible so names can be matched to the original map images.
+export function localizedNameValue(value, locale = 'en') {
+  return localePacks[locale]?.names[value] ?? null
+}
 export function localizeName(value, locale = 'en') {
-  const name = localePacks[locale]?.names[value]
+  const name = localizedNameValue(value, locale)
   return name ? `${name} (${value})` : value
 }
 export function translate(value, locale = 'en', parameters = {}) {
