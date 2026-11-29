@@ -863,8 +863,7 @@ export default function MapPage() {
     if (!maps || !mapPath[0] || effectiveMenuCollapsed || (narrow && !drawerOpen)) return
     const frame = window.requestAnimationFrame(() => {
       const activeItem = menuRef.current?.querySelector<HTMLElement>('.tldMenu__item.active')
-      const block = maps.transitions[mapPath[0]!] ? 'center' : 'nearest'
-      activeItem?.scrollIntoView({ block, inline: 'nearest', behavior: 'smooth' })
+      activeItem?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' })
     })
     return () => window.cancelAnimationFrame(frame)
   }, [maps, mapPath, effectiveMenuCollapsed, narrow, drawerOpen, openMenuGroups])

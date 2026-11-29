@@ -83,7 +83,8 @@
         }
       },
       "shortcuts": [
-        "coal-mine-no3-oiccrh-dp"
+        "coal-mine-no3-oiccrh-dp",
+        "port-remnant"
       ]
     },
     "timberwolf-mountain": {
@@ -308,7 +309,10 @@
       "map": {
         "pilgrim": "https://images.steamusercontent.com/ugc/14216955206204295630/33EBD074037F3AC9FCA01CA2DB3C1DC532DB6F2F/",
         "interloper": "https://images.steamusercontent.com/ugc/14808442892153759824/427D534021CF55E4F2FEB6061C568BA8E5ED42B4/"
-      }
+      },
+      "shortcuts": [
+        "desolation-point"
+      ]
     }
   },
   "transitions": {
