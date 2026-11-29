@@ -941,13 +941,13 @@ export default function MapPage() {
   }, [maps, mapPath])
 
   useEffect(() => {
-    if (!maps || !mapPath[0] || effectiveMenuCollapsed || (narrow && !drawerOpen)) return
+    if (!maps || !mapPath[0] || (narrow && !drawerOpen)) return
     const frame = window.requestAnimationFrame(() => {
       const activeItem = menuRef.current?.querySelector<HTMLElement>('.tldMenu__item.active')
       activeItem?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' })
     })
     return () => window.cancelAnimationFrame(frame)
-  }, [maps, mapPath, effectiveMenuCollapsed, narrow, drawerOpen, openMenuGroups])
+  }, [maps, mapPath, narrow, drawerOpen, openMenuGroups])
 
   const toggleMenuGroup = (id: string) => {
     setOpenMenuGroups((prev) => {
@@ -958,33 +958,33 @@ export default function MapPage() {
     })
   }
 
-  const regionIdsWithLocs = useMemo(() => {
+  const regionIdsWithSubmaps = useMemo(() => {
     if (!maps) return [] as string[]
     return regions.filter((r) => sortedLocationKeys(maps, r).length + sortedShortcutKeys(maps, r).length > 0)
   }, [maps, regions])
 
-  const transitionIdsWithLocs = useMemo(() => {
+  const transitionIdsWithSubmaps = useMemo(() => {
     if (!maps) return [] as string[]
-    return transitions.filter((t) => sortedLocationKeys(maps, t).length > 0)
+    return transitions.filter((t) => sortedLocationKeys(maps, t).length + sortedShortcutKeys(maps, t).length > 0)
   }, [maps, transitions])
 
   const allRegionSubmapsOpen = useMemo(
-    () => regionIdsWithLocs.length > 0 && regionIdsWithLocs.every((r) => openMenuGroups.has(r)),
-    [regionIdsWithLocs, openMenuGroups],
+    () => regionIdsWithSubmaps.length > 0 && regionIdsWithSubmaps.every((r) => openMenuGroups.has(r)),
+    [regionIdsWithSubmaps, openMenuGroups],
   )
 
   const allTransitionSubmapsOpen = useMemo(
-    () => transitionIdsWithLocs.length > 0 && transitionIdsWithLocs.every((t) => openMenuGroups.has(t)),
-    [transitionIdsWithLocs, openMenuGroups],
+    () => transitionIdsWithSubmaps.length > 0 && transitionIdsWithSubmaps.every((t) => openMenuGroups.has(t)),
+    [transitionIdsWithSubmaps, openMenuGroups],
   )
 
   const toggleAllRegionSubmaps = () => {
     if (!maps) return
     setOpenMenuGroups((prev) => {
       const next = new Set(prev)
-      if (regionIdsWithLocs.length === 0) return prev
-      const all = regionIdsWithLocs.every((r) => next.has(r))
-      for (const r of regionIdsWithLocs) {
+      if (regionIdsWithSubmaps.length === 0) return prev
+      const all = regionIdsWithSubmaps.every((r) => next.has(r))
+      for (const r of regionIdsWithSubmaps) {
         if (all) next.delete(r)
         else next.add(r)
       }
@@ -996,9 +996,9 @@ export default function MapPage() {
     if (!maps) return
     setOpenMenuGroups((prev) => {
       const next = new Set(prev)
-      if (transitionIdsWithLocs.length === 0) return prev
-      const all = transitionIdsWithLocs.every((t) => next.has(t))
-      for (const t of transitionIdsWithLocs) {
+      if (transitionIdsWithSubmaps.length === 0) return prev
+      const all = transitionIdsWithSubmaps.every((t) => next.has(t))
+      for (const t of transitionIdsWithSubmaps) {
         if (all) next.delete(t)
         else next.add(t)
       }
@@ -1171,7 +1171,7 @@ export default function MapPage() {
       <div className="tldMenu__section">
         <div className="tldMenu__sectionHeader">
           <span className="tldMenu__label" id="tld-menu-label-regions">{t("Region maps")}</span>
-          {regionIdsWithLocs.length > 0 && (
+          {regionIdsWithSubmaps.length > 0 && (
             <button
               type="button"
               className="tldMenu__sectionToggle"
@@ -1195,7 +1195,7 @@ export default function MapPage() {
       <div className="tldMenu__section">
         <div className="tldMenu__sectionHeader">
           <span className="tldMenu__label" id="tld-menu-label-transitions">{t("Transition maps")}</span>
-          {transitionIdsWithLocs.length > 0 && (
+          {transitionIdsWithSubmaps.length > 0 && (
             <button
               type="button"
               className="tldMenu__sectionToggle"
@@ -1352,7 +1352,7 @@ export default function MapPage() {
         {navBackdrop}
         <div className="tldMain" aria-hidden={narrow && drawerOpen ? true : undefined}>
           {mapTopBar}
-          {locale !== 'en' && <details className="tldLocaleIntro" open={!narrow}><summary><h1>{t('site.mapHeading', { name: t(viewerTitle) })}</h1><span className="tldLocaleIntro__toggleLabel">{t('site.mapIntroToggle')}</span></summary><p>{t('site.mapIntro')}</p></details>}
+          {locale !== 'en' && <h1 className="tld-sr-only">{t('site.mapHeading', { name: t(viewerTitle) })}</h1>}
           <section className={['tld__viewer', showPlaceGuide && placeGuideOpen && 'tld__viewer--placeGuide'].filter(Boolean).join(' ')} aria-label={t("Map viewer")}>
             {showPlaceGuide && !placeGuideOpen && (
               <button className="tldPlaceNameGuide__trigger" type="button" aria-expanded="false" onClick={() => setPlaceGuideOpen(true)}>{t('mapGuide.trigger')}</button>
@@ -1445,6 +1445,7 @@ export default function MapPage() {
                   <strong>{t('mapGuide.title')}</strong>
                   <button type="button" aria-label={t('mapGuide.close')} onClick={() => setPlaceGuideOpen(false)}>×</button>
                 </div>
+                <p className="tldPlaceNameGuide__intro">{t('site.mapIntro')}</p>
                 <div className="tldPlaceNameGuide__direction" role="group" aria-label={t('mapGuide.order')}>
                   <button type="button" aria-pressed={placeNameOrder === 'en-local'} onClick={() => setPlaceNameOrder('en-local')}>{`EN → ${locale === 'zh-Hans' ? 'ZH' : locale.toUpperCase()}`}</button>
                   <button type="button" aria-pressed={placeNameOrder === 'local-en'} onClick={() => setPlaceNameOrder('local-en')}>{`${locale === 'zh-Hans' ? 'ZH' : locale.toUpperCase()} → EN`}</button>

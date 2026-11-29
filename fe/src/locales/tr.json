@@ -259,7 +259,7 @@
     "Start map — drag to pan, scroll or pinch to zoom, tap a region to open it": "Genel harita: sürükleyerek kaydırın, kaydırma veya iki parmakla yakınlaştırın, bir bölgeye dokunarak açın.",
     "Language": "Dil",
     "site.mapHeading": "{name} haritası",
-    "site.mapIntro": "Kaydırma ve yakınlaştırma destekli topluluk haritaları. Çevrilmiş adların yanındaki İngilizce adlar orijinal haritayla karşılaştırmayı kolaylaştırır. Görsellerin içindeki etiketler değişmez.",
+    "site.mapIntro": "Topluluk haritaları kaydırılabilir ve yakınlaştırılabilir. Özgün görseller ve üzerlerindeki etiketler korunur. Bu rehberde seçili yer adları Türkçe ve İngilizce olarak listelenir.",
     "site.homeTitle": "The Long Dark Haritaları",
     "site.homeIntro": "Bölge haritalarına göz atın veya Davetsiz Misafir ve Sefalet başlangıç konumunuzu bulun. Çevrilmiş adların yanında İngilizce adlar da gösterilir.",
     "viewer.description": "{name} haritası. Sürükleyerek kaydırın, iki parmak veya +/− ile yakınlaştırın ve Sığdır ile sıfırlayın.",

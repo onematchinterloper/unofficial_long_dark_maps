@@ -3,7 +3,7 @@
   "strings": {
     "Language": "Language",
     "site.mapHeading": "{name} Map",
-    "site.mapIntro": "Community-made maps with pan and zoom. Local and English names help you match the original artwork; labels within the map images are unchanged.",
+    "site.mapIntro": "Community-made maps support pan and zoom. Original artwork and labels are preserved. This guide lists selected place names in English and the local language.",
     "site.homeTitle": "The Long Dark Maps",
     "site.homeIntro": "Choose a region to browse community maps, or identify your Interloper and Misery starting location. English names remain alongside translated names.",
     "viewer.description": "{name} map. Drag to pan, pinch or use plus and minus to zoom, and use Fit to reset.",

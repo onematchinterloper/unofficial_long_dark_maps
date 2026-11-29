@@ -980,10 +980,14 @@ body {
 }
 
 .tldMenu__header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  background: #1f1f1f;
   padding-bottom: 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.10);
   margin-bottom: 10px;
@@ -1002,7 +1006,8 @@ body {
 
 .tldMenu__regionName {
   font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.75);
+  color: #ffd278;
+  font-weight: 800;
   white-space: nowrap; /* let long names be long */
 }
 
@@ -1171,9 +1176,10 @@ body {
 }
 
 .tldMenu__item.active {
-  background: rgba(255, 210, 120, 0.13);
-  border-color: rgba(255, 210, 120, 0.7);
-  color: #ffd278;
+  background: #ffd278;
+  border-color: #ffd278;
+  color: #211a0c;
+  font-weight: 750;
 }
 
 /* Region + sub-maps: same “pill” look as a plain region, header is one bar with a split chevron. */
@@ -1197,9 +1203,14 @@ body {
 }
 
 .tldMenu__groupHeader:has(> a.active) {
-  background: rgba(255, 210, 120, 0.13);
-  border-color: rgba(255, 210, 120, 0.7);
-  box-shadow: inset 3px 0 #ffd278;
+  background: #ffd278;
+  border-color: #ffd278;
+  box-shadow: inset 3px 0 #e5a928;
+}
+
+.tldMenu__groupHeader:has(> a.active) .tldMenu__item--grow {
+  color: #211a0c;
+  font-weight: 800;
 }
 
 .tldMenu__groupHeader:has(> a.tldMenu__item--branch) {
@@ -1240,6 +1251,12 @@ body {
 .tldMenu__groupHeader:has(> a.active) .tldMenu__item--grow,
 .tldMenu__groupHeader:has(> a.tldMenu__item--branch) .tldMenu__item--grow {
   background: transparent;
+}
+
+.tldMenu__groupHeader:has(> a.active) .tldMenu__chevron {
+  background: rgba(33, 26, 12, 0.08);
+  border-left-color: rgba(33, 26, 12, 0.2);
+  color: #211a0c;
 }
 
 .tldMenu__chevron {
@@ -1297,9 +1314,10 @@ body {
 }
 
 .tldMenu__item--sub.active {
-  background: rgba(255, 210, 120, 0.13);
-  border-color: rgba(255, 210, 120, 0.7);
-  color: #ffd278;
+  background: #ffd278;
+  border-color: #ffd278;
+  color: #211a0c;
+  font-weight: 750;
 }
 
 .tld__back {
@@ -1601,7 +1619,8 @@ body {
     flex: 1;
     min-width: 0;
     font-size: 0.95rem;
-    font-weight: 600;
+    color: #ffd278;
+    font-weight: 800;
     line-height: 1.25;
     white-space: nowrap;
     overflow: hidden;
@@ -1802,6 +1821,12 @@ html:not([lang="en"]) .tldMenu__row {
   color: #ccc;
   font-size: 1.2rem;
   cursor: pointer;
+}
+.tldPlaceNameGuide__intro {
+  margin: 0 0 6px;
+  color: #aaa;
+  font-size: 0.7rem;
+  line-height: 1.4;
 }
 .tldPlaceNameGuide__direction {
   display: inline-flex;

@@ -259,7 +259,7 @@
     "Start map — drag to pan, scroll or pinch to zoom, tap a region to open it": "Mapa general: arrastra para mover, desplaza la rueda o pellizca para ampliar y toca una región para abrirla.",
     "Language": "Idioma",
     "site.mapHeading": "Mapa de {name}",
-    "site.mapIntro": "Mapas de la comunidad con desplazamiento y ampliación. Los nombres traducidos e ingleses permiten compararlos con los originales. Las etiquetas de las imágenes no se modifican.",
+    "site.mapIntro": "Los mapas de la comunidad permiten desplazarse y hacer zoom. Se conservan las imágenes originales y sus etiquetas. Esta guía recoge una selección de nombres de lugares en español e inglés.",
     "site.homeTitle": "Mapas de The Long Dark",
     "site.homeIntro": "Explora mapas de regiones o identifica tu ubicación inicial en Intruso y Miseria. Los nombres ingleses aparecen junto a los traducidos para facilitar la comparación.",
     "viewer.description": "Mapa de {name}. Arrastra para mover, pellizca o usa +/− para ampliar y pulsa Ajustar para restablecer la vista.",

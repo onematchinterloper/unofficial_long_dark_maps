@@ -259,7 +259,7 @@
     "Start map — drag to pan, scroll or pinch to zoom, tap a region to open it": "Áttekintő térkép: húzással mozgathatod, görgetéssel vagy csippentéssel nagyíthatod. Kattints egy régióra a megnyitáshoz.",
     "Language": "Nyelv",
     "site.mapHeading": "{name} térkép",
-    "site.mapIntro": "Közösségi térképek mozgatással és nagyítással. A lefordított és angol nevek segítenek az eredeti képek azonosításában. A képeken lévő feliratok változatlanok.",
+    "site.mapIntro": "A közösségi térképek mozgathatók és nagyíthatók. Az eredeti képek és felirataik változatlanok maradnak. Ez az útmutató válogatott helyneveket mutat magyarul és angolul.",
     "site.homeTitle": "The Long Dark térképek",
     "site.homeIntro": "Böngészd a régiók térképeit és a Betolakodó, illetve Nyomorúság kezdőhelyeit. A nevek mellett az angol elnevezés is szerepel.",
     "viewer.description": "{name} térkép. Húzással mozgathatod, csippentéssel vagy +/− gombokkal nagyíthatod, az Igazítás visszaállítja a nézetet.",

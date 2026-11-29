@@ -259,7 +259,7 @@
     "Start map — drag to pan, scroll or pinch to zoom, tap a region to open it": "大熊岛总览：拖动平移，滚动或双指捏合缩放，点击地区打开地图",
     "Language": "语言",
     "site.mapHeading": "{name} 地图",
-    "site.mapIntro": "社区制作地图，支持平移与缩放。原图保留作者标注，可用中英文地名对照。",
+    "site.mapIntro": "社区制作地图支持平移与缩放，原图及作者标注保持不变。本指南列出精选地点的中英文名称。",
     "site.homeTitle": "漫漫长夜地图 (The Long Dark)",
     "site.homeIntro": "选择地区浏览社区地图，或查看入侵者与苦难模式的出生位置。地名保留中英文，便于对照原图。",
     "viewer.description": "{name} 地图。拖动平移，双指捏合或使用加减号缩放，点击适应窗口重置。",
