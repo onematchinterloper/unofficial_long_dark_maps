@@ -161,6 +161,7 @@
     "Collapse all sub-maps (every transition with locations)": "ซ่อนแผนที่ย่อย",
     "Expand all sub-maps (every transition with locations)": "แสดงแผนที่ย่อย",
     "Collapse all sub-maps for transitions with locations": "ซ่อนแผนที่ย่อย",
-    "Expand all sub-maps for transitions with locations": "แสดงแผนที่ย่อย"
+    "Expand all sub-maps for transitions with locations": "แสดงแผนที่ย่อย",
+    "site.mapIntroToggle": "ข้อมูลแผนที่"
   }
 }

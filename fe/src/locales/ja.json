@@ -161,6 +161,7 @@
     "about.gameTitle": "The Long Dark とは？",
     "about.gameDescription": "The Long Dark は Hinterland Studio が開発したシングルプレイのサバイバルゲームです。地磁気災害後の凍てつくカナダの自然を舞台に、グレートベア島で食料、水、避難場所や物資を探し、空腹、渇き、疲労、寒さに対処します。変化する天候と危険な野生動物のため、移動には計画と資源のやりくりが欠かせません。",
     "about.gameMaps": "地形を覚えることも生き延びるための大切な要素です。この非公式ビューアーはコミュニティ制作の The Long Dark マップをまとめ、地域の探索、接続ルートの確認、目印の照合を助けます。侵入者 (Interloper) と悲惨 (Misery) の開始地点ガイドでは、スクリーンショット、マップ、経路説明を組み合わせ、プレイ開始時の位置確認を助けます。",
-    "about.gameOfficial": "The Long Dark 公式サイト"
+    "about.gameOfficial": "The Long Dark 公式サイト",
+    "site.mapIntroToggle": "地図について"
   }
 }

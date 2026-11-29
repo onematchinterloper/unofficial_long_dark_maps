@@ -161,6 +161,7 @@
     "Collapse all sub-maps (every transition with locations)": "Ocultar mapas detallados",
     "Expand all sub-maps (every transition with locations)": "Mostrar mapas detallados",
     "Collapse all sub-maps for transitions with locations": "Ocultar mapas detallados",
-    "Expand all sub-maps for transitions with locations": "Mostrar mapas detallados"
+    "Expand all sub-maps for transitions with locations": "Mostrar mapas detallados",
+    "site.mapIntroToggle": "Información del mapa"
   }
 }

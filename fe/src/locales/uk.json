@@ -161,6 +161,7 @@
     "Collapse all sub-maps (every transition with locations)": "Згорнути докладні мапи",
     "Expand all sub-maps (every transition with locations)": "Розгорнути докладні мапи",
     "Collapse all sub-maps for transitions with locations": "Згорнути докладні мапи",
-    "Expand all sub-maps for transitions with locations": "Розгорнути докладні мапи"
+    "Expand all sub-maps for transitions with locations": "Розгорнути докладні мапи",
+    "site.mapIntroToggle": "Про мапу"
   }
 }

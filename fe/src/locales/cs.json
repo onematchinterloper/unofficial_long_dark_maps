@@ -161,6 +161,7 @@
     "Collapse all sub-maps (every transition with locations)": "Skrýt podrobné mapy",
     "Expand all sub-maps (every transition with locations)": "Zobrazit podrobné mapy",
     "Collapse all sub-maps for transitions with locations": "Skrýt podrobné mapy",
-    "Expand all sub-maps for transitions with locations": "Zobrazit podrobné mapy"
+    "Expand all sub-maps for transitions with locations": "Zobrazit podrobné mapy",
+    "site.mapIntroToggle": "Informace o mapě"
   }
 }

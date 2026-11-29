@@ -1233,7 +1233,7 @@ export default function MapPage() {
         {navBackdrop}
         <div className="tldMain" aria-hidden={narrow && drawerOpen ? true : undefined}>
           {mapTopBar}
-          {locale !== 'en' && <div className="tldLocaleIntro"><h1>{t('site.mapHeading', { name: t(viewerTitle) })}</h1><p>{t('site.mapIntro')}</p></div>}
+          {locale !== 'en' && <details className="tldLocaleIntro" open={!narrow}><summary><h1>{t('site.mapHeading', { name: t(viewerTitle) })}</h1><span className="tldLocaleIntro__toggleLabel">{t('site.mapIntroToggle')}</span></summary><p>{t('site.mapIntro')}</p></details>}
           <section className="tld__viewer" aria-label={t("Map viewer")}>
             {selectedMapUrl ? (
               <>

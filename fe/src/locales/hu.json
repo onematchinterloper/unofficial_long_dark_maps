@@ -161,6 +161,7 @@
     "Collapse all sub-maps (every transition with locations)": "Részletes térképek elrejtése",
     "Expand all sub-maps (every transition with locations)": "Részletes térképek megjelenítése",
     "Collapse all sub-maps for transitions with locations": "Részletes térképek elrejtése",
-    "Expand all sub-maps for transitions with locations": "Részletes térképek megjelenítése"
+    "Expand all sub-maps for transitions with locations": "Részletes térképek megjelenítése",
+    "site.mapIntroToggle": "Térképinformáció"
   }
 }

@@ -161,6 +161,7 @@
     "Collapse all sub-maps (every transition with locations)": "Nascondi mappe dettagliate",
     "Expand all sub-maps (every transition with locations)": "Mostra mappe dettagliate",
     "Collapse all sub-maps for transitions with locations": "Nascondi mappe dettagliate",
-    "Expand all sub-maps for transitions with locations": "Mostra mappe dettagliate"
+    "Expand all sub-maps for transitions with locations": "Mostra mappe dettagliate",
+    "site.mapIntroToggle": "Info sulla mappa"
   }
 }

@@ -161,6 +161,7 @@
     "about.gameTitle": "什么是《漫漫长夜》(The Long Dark)？",
     "about.gameDescription": "《漫漫长夜》是 Hinterland Studio 开发的单人求生游戏，背景设定在地磁灾难后的加拿大冰雪荒野。玩家在大熊岛寻找食物、饮水、庇护所与物资，同时应对饥饿、口渴、疲劳和严寒。变化的天气与危险的野生动物，让每次出行都需要认真规划、合理利用资源。",
     "about.gameMaps": "熟悉地形也是生存的一部分。这个非官方地图查看器汇集社区制作的《漫漫长夜》地图，帮助你探索地区、寻找连接路线并辨认地标。入侵者 (Interloper) 与苦难 (Misery) 出生位置指南将截图、地图和路线说明配对，帮助你在开局时确认位置。",
-    "about.gameOfficial": "《漫漫长夜》官方网站"
+    "about.gameOfficial": "《漫漫长夜》官方网站",
+    "site.mapIntroToggle": "地图说明"
   }
 }

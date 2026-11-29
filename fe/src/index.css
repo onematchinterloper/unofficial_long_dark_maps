@@ -1741,8 +1741,19 @@ html:not([lang="en"]) .tldMenu__row {
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   background: #181818;
 }
+.tldLocaleIntro summary { list-style: none; }
+.tldLocaleIntro summary::-webkit-details-marker { display: none; }
+.tldLocaleIntro__toggleLabel { display: none; }
 .tldLocaleIntro h1 { margin: 0 0 4px; font-size: 1rem; }
 .tldLocaleIntro p { margin: 0; font-size: 0.8rem; color: #bdbdbd; line-height: 1.6; }
+@media (max-width: 1023px) {
+  .tldLocaleIntro summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+  .tldLocaleIntro h1 { display: none; }
+  .tldLocaleIntro__toggleLabel { display: inline; }
+  .tldLocaleIntro summary::after { content: '+'; color: #bdbdbd; font-size: 1.2rem; line-height: 1; }
+  .tldLocaleIntro[open] summary::after { content: '−'; }
+  .tldLocaleIntro p { padding-top: 8px; }
+}
 @media (max-width: 640px) {
   .tldTopBar { flex-wrap: wrap; gap: 0 12px; }
   .tldTopBar__brand { padding-top: 8px; }
