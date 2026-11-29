@@ -29,6 +29,8 @@ export type RegionNode = {
   map: MapImages
   /** Level 3: POIs / interiors / sub-maps that belong to this region */
   locations?: Record<string, SubLocation>
+  /** Existing region or transition maps linked from this region's submenu */
+  shortcuts?: string[]
 }
 
 export type MapsData = {

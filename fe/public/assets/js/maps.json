@@ -14,7 +14,13 @@
         "pilgrim": "https://images.steamusercontent.com/ugc/15476628118068146896/964E7DB3A8CF5601A727E12FAC153C8DEB0884AC/",
         "interloper": "https://images.steamusercontent.com/ugc/12181171108607855328/BB9FA07418F10BAE5DA9748A27FD9CB8E1C9AE02/",
         "topographic": "https://i.imgur.com/hiCF0PB.jpg"
-      }
+      },
+      "shortcuts": [
+        "cave-ml-mt",
+        "ravine",
+        "winding-river-&-carter-hydro-dam",
+        "forlorn-muskeg"
+      ]
     },
     "coastal-highway": {
       "title": "Coastal Highway",
@@ -31,7 +37,12 @@
             "interloper": "https://images.steamusercontent.com/ugc/757096736646078902/E580517839FD460F4D8DC43C6AE26EC696850176/"
           }
         }
-      }
+      },
+      "shortcuts": [
+        "cinder-hills-coal-mine-ch-pv",
+        "crumbling-highway",
+        "ravine"
+      ]
     },
     "pleasant-valley": {
       "title": "Pleasant Valley",
@@ -39,7 +50,14 @@
         "pilgrim": "https://images.steamusercontent.com/ugc/16414322499884413794/9D7CE5B6F6446D85DC4F0AA87F5A9F2A8B5F6118/",
         "interloper": "https://images.steamusercontent.com/ugc/15105071912622724818/4292D2F43FB1CEE290B565670DDD3FD6E44B35A2/",
         "topographic": "https://i.imgur.com/vsXYHek.jpg"
-      }
+      },
+      "shortcuts": [
+        "cave-pv-wr",
+        "cinder-hills-coal-mine-ch-pv",
+        "keepers-pass",
+        "winding-river-&-carter-hydro-dam",
+        "timberwolf-mountain"
+      ]
     },
     "desolation-point": {
       "title": "Desolation Point",
@@ -63,7 +81,10 @@
             "interloper": "https://images.steamusercontent.com/ugc/1485579230721497407/F8C3001F99922D9376961E4C92885180B25BECFA/"
           }
         }
-      }
+      },
+      "shortcuts": [
+        "coal-mine-no3-oiccrh-dp"
+      ]
     },
     "timberwolf-mountain": {
       "title": "Timberwolf Mountain",
@@ -80,7 +101,13 @@
             "interloper": "https://images.steamusercontent.com/ugc/1720912098819445854/71937508014D005B3AD7D9C3D4C5E503B40745BC/"
           }
         }
-      }
+      },
+      "shortcuts": [
+        "cave-brm-twm",
+        "cave-twm-ac",
+        "pleasant-valley",
+        "ash-canyon"
+      ]
     },
     "forlorn-muskeg": {
       "title": "Forlorn Muskeg",
@@ -97,7 +124,13 @@
             "interloper": "https://images.steamusercontent.com/ugc/1720912252081514771/E20560ED1B6E7318120502282AD7DB5CC3FB6F7E/"
           }
         }
-      }
+      },
+      "shortcuts": [
+        "cave-fm-bi",
+        "mystery-lake",
+        "broken-railroad",
+        "mountain-town"
+      ]
     },
     "broken-railroad": {
       "title": "Broken Railroad",
@@ -105,7 +138,11 @@
         "pilgrim": "https://images.steamusercontent.com/ugc/37819645136703055/8674195A3C3098E9878C83512BF03B9CF9488AA9/",
         "interloper": "https://images.steamusercontent.com/ugc/37819645136703248/C355359C5487B23BF2BBD00EFE4CEA054573F085/",
         "topographic": "https://i.imgur.com/nrMsitI.jpg"
-      }
+      },
+      "shortcuts": [
+        "far-range-branch-line",
+        "forlorn-muskeg"
+      ]
     },
     "mountain-town": {
       "title": "Mountain Town",
@@ -113,7 +150,12 @@
         "pilgrim": "https://images.steamusercontent.com/ugc/17330490373698343471/CDCE98E29CE9BD56C91A8C7A290564ECD6757783/",
         "interloper": "https://images.steamusercontent.com/ugc/16875759404303424817/0F18A56018496256E69826BF10AFA67B4B80F838/",
         "topographic": "https://i.imgur.com/22UlZ8V.jpg"
-      }
+      },
+      "shortcuts": [
+        "cave-ml-mt",
+        "cave-mt-hrv",
+        "forlorn-muskeg"
+      ]
     },
     "hushed-river-valley": {
       "title": "Hushed River Valley",
@@ -129,14 +171,21 @@
             "interloper": "https://images.steamusercontent.com/ugc/1835791752086702869/E09379C753F7846781D402EC2BACED4F19C28D52/"
           }
         }
-      }
+      },
+      "shortcuts": [
+        "cave-mt-hrv"
+      ]
     },
     "bleak-inlet": {
       "title": "Bleak Inlet",
       "map": {
         "pilgrim": "https://images.steamusercontent.com/ugc/16557922079259863220/8B3A8FCEF85CE29E40EAE8B248CC0B5984B0C17D/",
         "interloper": "https://images.steamusercontent.com/ugc/12029015630374169102/22B530B0AD9AD2BF7949BD79D0C1A12194309DBB/"
-      }
+      },
+      "shortcuts": [
+        "cave-fm-bi",
+        "ravine"
+      ]
     },
     "ash-canyon": {
       "title": "Ash Canyon",
@@ -159,7 +208,11 @@
             "interloper": "https://images.steamusercontent.com/ugc/1753558271037561615/CBD7BE23DC744AFCDCB8D5AB7813CC89F32A4BC0/"
           }
         }
-      }
+      },
+      "shortcuts": [
+        "cave-twm-ac",
+        "timberwolf-mountain"
+      ]
     },
     "blackrock": {
       "title": "Blackrock",
@@ -182,21 +235,35 @@
             "interloper": "https://images.steamusercontent.com/ugc/1845912645711240840/89D1B4F8554AB0BACA93D03D1BC1E1BBBB042340/"
           }
         }
-      }
+      },
+      "shortcuts": [
+        "cave-brm-twm",
+        "keepers-pass"
+      ]
     },
     "transfer-pass": {
       "title": "Transfer Pass",
       "map": {
         "pilgrim": "https://images.steamusercontent.com/ugc/37819645136731165/2F143B1F4452AE9F9688686307AEAFE77D64CD0C/",
         "interloper": "https://images.steamusercontent.com/ugc/37819645136731499/1A9515074C6E2DFE5960A3886C0534BB20265B41/"
-      }
+      },
+      "shortcuts": [
+        "far-range-branch-line",
+        "forsaken-airfield",
+        "zone-of-contamination",
+        "sundered-pass"
+      ]
     },
     "forsaken-airfield": {
       "title": "Forsaken Airfield",
       "map": {
         "pilgrim": "https://images.steamusercontent.com/ugc/16913663260970933264/FB109BD04EA8ED996F248F237F7DDD07BB98CF4B/",
         "interloper": "https://images.steamusercontent.com/ugc/10851226945735149924/44743CB450B469D5596D322623AAC3DF36CAAC04/"
-      }
+      },
+      "shortcuts": [
+        "transfer-pass",
+        "transition-cave"
+      ]
     },
     "zone-of-contamination": {
       "title": "Zone of Contamination",
@@ -219,14 +286,22 @@
             "interloper": "https://images.steamusercontent.com/ugc/2298590116010964948/CD7B37AC9443188805A8F319C7F6808109379138/"
           }
         }
-      }
+      },
+      "shortcuts": [
+        "transfer-pass",
+        "transition-cave"
+      ]
     },
     "sundered-pass": {
       "title": "Sundered Pass",
       "map": {
         "pilgrim": "https://images.steamusercontent.com/ugc/13234845787225905708/3CCD158148CAF4F6E5651269D63AA378F2C7B361/",
         "interloper": "https://images.steamusercontent.com/ugc/16979676319684412643/EE2D7A9F25D9742C4F9256678705F0A0B8286A48/"
-      }
+      },
+      "shortcuts": [
+        "transfer-pass",
+        "transition-cave"
+      ]
     },
     "port-remnant": {
       "title": "Port Remnant",
@@ -242,56 +317,88 @@
       "map": {
         "pilgrim": "https://images.steamusercontent.com/ugc/1845912122777780024/3C67D4A1501D65A1BD24EF4584715732B9850946/",
         "interloper": "https://images.steamusercontent.com/ugc/1845912122777780024/3C67D4A1501D65A1BD24EF4584715732B9850946/"
-      }
+      },
+      "shortcuts": [
+        "blackrock",
+        "timberwolf-mountain"
+      ]
     },
     "cave-fm-bi": {
       "title": "Cave (FM – BI)",
       "map": {
         "pilgrim": "https://images.steamusercontent.com/ugc/1482201102143904799/2CA906EB5BEE80FBB6676000723ED28C13C4A8A3/",
         "interloper": "https://images.steamusercontent.com/ugc/1482201102143904799/2CA906EB5BEE80FBB6676000723ED28C13C4A8A3/"
-      }
+      },
+      "shortcuts": [
+        "forlorn-muskeg",
+        "bleak-inlet"
+      ]
     },
     "cave-ml-mt": {
       "title": "Cave (ML–MT)",
       "map": {
         "pilgrim": "https://images.steamusercontent.com/ugc/1720911902129331067/CC5ED2A8A5271B3CEC41AD52EC96813DAF50DCB6/",
         "interloper": "https://images.steamusercontent.com/ugc/1720911902129331067/CC5ED2A8A5271B3CEC41AD52EC96813DAF50DCB6/"
-      }
+      },
+      "shortcuts": [
+        "mystery-lake",
+        "mountain-town"
+      ]
     },
     "cave-mt-hrv": {
       "title": "Cave (MT – HRV)",
       "map": {
         "pilgrim": "https://images.steamusercontent.com/ugc/1845912645720669141/7B0964514B7BF2C49C057773CDB54CABA7130872/",
         "interloper": "https://images.steamusercontent.com/ugc/1845912645720669141/7B0964514B7BF2C49C057773CDB54CABA7130872/"
-      }
+      },
+      "shortcuts": [
+        "mountain-town",
+        "hushed-river-valley"
+      ]
     },
     "cave-pv-wr": {
       "title": "Cave (PV – WR)",
       "map": {
         "pilgrim": "https://images.steamusercontent.com/ugc/1720911902129152566/F22D4113FCD625A8F8B0B7FB4553D19BF8F50BA5/",
         "interloper": "https://images.steamusercontent.com/ugc/1720911902129152566/F22D4113FCD625A8F8B0B7FB4553D19BF8F50BA5/"
-      }
+      },
+      "shortcuts": [
+        "pleasant-valley",
+        "winding-river-&-carter-hydro-dam"
+      ]
     },
     "cave-twm-ac": {
       "title": "Cave (TWM – AC)",
       "map": {
         "pilgrim": "https://images.steamusercontent.com/ugc/1835791752086664996/227CCC6133D6B091C22E4612065B82088E962B27/",
         "interloper": "https://images.steamusercontent.com/ugc/1835791752086664996/227CCC6133D6B091C22E4612065B82088E962B27/"
-      }
+      },
+      "shortcuts": [
+        "timberwolf-mountain",
+        "ash-canyon"
+      ]
     },
     "cinder-hills-coal-mine-ch-pv": {
       "title": "Coal Mine (CH – PV)",
       "map": {
         "pilgrim": "https://images.steamusercontent.com/ugc/757096736641844835/E470D653C75B185BB68AB4FFC3F3D519EA5597EB/",
         "interloper": "https://images.steamusercontent.com/ugc/757096736641844835/E470D653C75B185BB68AB4FFC3F3D519EA5597EB/"
-      }
+      },
+      "shortcuts": [
+        "coastal-highway",
+        "pleasant-valley"
+      ]
     },
     "coal-mine-no3-oiccrh-dp": {
       "title": "Coal Mine (OIC – DP)",
       "map": {
         "pilgrim": "https://images.steamusercontent.com/ugc/1485579230721333806/D860541F6554853868E9C7F52E7FC892917B7A32/",
         "interloper": "https://images.steamusercontent.com/ugc/1485579230721333806/D860541F6554853868E9C7F52E7FC892917B7A32/"
-      }
+      },
+      "shortcuts": [
+        "crumbling-highway",
+        "desolation-point"
+      ]
     },
     "crumbling-highway": {
       "title": "Crumbling Highway",
@@ -299,14 +406,22 @@
         "pilgrim": "https://images.steamusercontent.com/ugc/37819645136723139/6CF8012DCBEE7E4C21BAA1373D076B13C8D2E545/",
         "interloper": "https://images.steamusercontent.com/ugc/37819645136723139/6CF8012DCBEE7E4C21BAA1373D076B13C8D2E545/",
         "topographic": "https://i.imgur.com/UWn3Vit.jpg"
-      }
+      },
+      "shortcuts": [
+        "coastal-highway",
+        "coal-mine-no3-oiccrh-dp"
+      ]
     },
     "far-range-branch-line": {
       "title": "Far Range Branch Line",
       "map": {
         "pilgrim": "https://images.steamusercontent.com/ugc/12967305776514005370/390463FA1E9F539BCB876BF25E3065276D75DED2/",
         "interloper": "https://images.steamusercontent.com/ugc/10893453294679762817/2CC6706F93D63DD60EF48511CB98A2B27EF149A9/"
-      }
+      },
+      "shortcuts": [
+        "broken-railroad",
+        "transfer-pass"
+      ]
     },
     "keepers-pass": {
       "title": "Keeper's Pass",
@@ -322,7 +437,11 @@
             "interloper": "https://images.steamusercontent.com/ugc/1845912122777780038/A59084711A60E25178210C2B700E7A42440F6C32/"
           }
         }
-      }
+      },
+      "shortcuts": [
+        "blackrock",
+        "pleasant-valley"
+      ]
     },
     "ravine": {
       "title": "The Ravine",
@@ -330,14 +449,24 @@
         "pilgrim": "https://images.steamusercontent.com/ugc/37819645136730001/C7DC749F7E776CAA177FC3B5A0E679D01CF8B63C/",
         "interloper": "https://images.steamusercontent.com/ugc/37819645136730182/3961F5EF2C43A79B7F730CD52F7EE1B8554EB1C6/",
         "topographic": "https://i.imgur.com/QsUM6vP.jpg"
-      }
+      },
+      "shortcuts": [
+        "mystery-lake",
+        "coastal-highway",
+        "bleak-inlet"
+      ]
     },
     "transition-cave": {
       "title": "TFTFT Transitional Cave",
       "map": {
         "pilgrim": "https://images.steamusercontent.com/ugc/2529416016912058547/B3B1BC18D40080358198B357C1F717A612BDC794/",
         "interloper": "https://images.steamusercontent.com/ugc/2529416016912058547/B3B1BC18D40080358198B357C1F717A612BDC794/"
-      }
+      },
+      "shortcuts": [
+        "forsaken-airfield",
+        "zone-of-contamination",
+        "sundered-pass"
+      ]
     },
     "winding-river-&-carter-hydro-dam": {
       "title": "Winding River & Carter Hydro Dam",
@@ -345,7 +474,11 @@
         "pilgrim": "https://images.steamusercontent.com/ugc/37819645136732320/2F95CDD280AF1BD5D52072DD0B242519C099F433/",
         "interloper": "https://images.steamusercontent.com/ugc/16364090180877924205/8814EF648038DB6AC45BC9FE5645CB42198E1915/",
         "topographic": "https://i.imgur.com/dNOaDFR.jpg"
-      }
+      },
+      "shortcuts": [
+        "mystery-lake",
+        "pleasant-valley"
+      ]
     }
   }
 }

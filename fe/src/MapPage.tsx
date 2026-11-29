@@ -126,6 +126,12 @@ function sortedLocationKeys(maps: MapsData, regionId: string): string[] {
   return Object.keys(locs).sort((a, b) => a.localeCompare(b))
 }
 
+function sortedShortcutKeys(maps: MapsData, regionId: string): string[] {
+  return [...(getRegionNode(maps, regionId)?.shortcuts ?? [])].sort((a, b) =>
+    titleForMapPath(maps, [a]).localeCompare(titleForMapPath(maps, [b])),
+  )
+}
+
 function titleForMapPath(maps: MapsData | null, path: string[]): string {
   if (path.length === 0) {
     return maps?.overworld?.title ?? 'Great Bear'
@@ -844,7 +850,7 @@ export default function MapPage() {
   useEffect(() => {
     if (!maps || !mapPath[0]) return
     if (mapPath.length !== 1 && mapPath.length !== 2) return
-    if (sortedLocationKeys(maps, mapPath[0]).length === 0) return
+    if (sortedLocationKeys(maps, mapPath[0]).length + sortedShortcutKeys(maps, mapPath[0]).length === 0) return
     setOpenMenuGroups((prev) => {
       if (prev.has(mapPath[0]!)) return prev
       const next = new Set(prev)
@@ -852,6 +858,16 @@ export default function MapPage() {
       return next
     })
   }, [maps, mapPath])
+
+  useEffect(() => {
+    if (!maps || !mapPath[0] || effectiveMenuCollapsed || (narrow && !drawerOpen)) return
+    const frame = window.requestAnimationFrame(() => {
+      const activeItem = menuRef.current?.querySelector<HTMLElement>('.tldMenu__item.active')
+      const block = maps.transitions[mapPath[0]!] ? 'center' : 'nearest'
+      activeItem?.scrollIntoView({ block, inline: 'nearest', behavior: 'smooth' })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [maps, mapPath, effectiveMenuCollapsed, narrow, drawerOpen, openMenuGroups])
 
   const toggleMenuGroup = (id: string) => {
     setOpenMenuGroups((prev) => {
@@ -864,7 +880,7 @@ export default function MapPage() {
 
   const regionIdsWithLocs = useMemo(() => {
     if (!maps) return [] as string[]
-    return regions.filter((r) => sortedLocationKeys(maps, r).length > 0)
+    return regions.filter((r) => sortedLocationKeys(maps, r).length + sortedShortcutKeys(maps, r).length > 0)
   }, [maps, regions])
 
   const transitionIdsWithLocs = useMemo(() => {
@@ -913,8 +929,9 @@ export default function MapPage() {
   const renderMapNavGroup = (id: string) => {
     if (!maps) return null
     const locIds = sortedLocationKeys(maps, id)
+    const shortcutIds = sortedShortcutKeys(maps, id)
     const title = titleForMapPath(maps, [id])
-    if (locIds.length === 0) {
+    if (locIds.length + shortcutIds.length === 0) {
       return (
         <NavLink
           key={id}
@@ -968,6 +985,27 @@ export default function MapPage() {
                 to={toLocation(id, loc)}
               >
                 {t(titleForMapPath(maps, [id, loc]))}
+              </NavLink>
+            ))}
+            {shortcutIds.map((shortcut) => (
+              <NavLink
+                key={`shortcut-${shortcut}`}
+                className={({ isActive }) =>
+                  isActive
+                    ? 'tldMenu__item tldMenu__item--sub active'
+                    : 'tldMenu__item tldMenu__item--sub'
+                }
+                to={toRegion(shortcut)}
+                onClick={() => {
+                  setOpenMenuGroups((prev) => {
+                    if (!prev.has(id)) return prev
+                    const next = new Set(prev)
+                    next.delete(id)
+                    return next
+                  })
+                }}
+              >
+                {t(titleForMapPath(maps, [shortcut]))}
               </NavLink>
             ))}
           </div>

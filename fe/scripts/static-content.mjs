@@ -47,7 +47,13 @@ export function staticContent(route, { maps, startingGroups, baseUrl }) {
       `<section><h2>${escapeHtml(t(variant))} ${t('Map').toLowerCase()}</h2>${image(url, `${t(route.title)}: ${t(variant)} ${t('Map').toLowerCase()}`)}</section>`,
     ).join('')
     if (locationId) content += `<p>${link(`/maps/region/${encodeURIComponent(regionId)}/`, `${t('Back to')} ${t(region.title)}`)}</p>`
-    else if (region?.locations) content += `<h2>${t('Sub-maps')}</h2><ul>${Object.entries(region.locations).map(([id, node]) => `<li>${link(`/maps/region/${encodeURIComponent(regionId)}/${encodeURIComponent(id)}/`, node.title ?? id)}</li>`).join('')}</ul>`
+    else {
+      const submapLinks = [
+        ...Object.entries(region?.locations ?? {}).map(([id, node]) => link(`/maps/region/${encodeURIComponent(regionId)}/${encodeURIComponent(id)}/`, node.title ?? id)),
+        ...(region?.shortcuts ?? []).map(id => link(`/maps/region/${encodeURIComponent(id)}/`, maps.regions[id]?.title ?? maps.transitions[id]?.title ?? id)),
+      ]
+      if (submapLinks.length) content += `<h2>${t('Sub-maps')}</h2><ul>${submapLinks.map(item => `<li>${item}</li>`).join('')}</ul>`
+    }
   }
   const switcher = `<nav aria-label="${escapeHtml(t('Language'))}">${locales.map(language => `<a lang="${language.id}" hreflang="${language.id}" href="${escapeHtml(baseUrl + localizedPath(route.canonicalPath ?? route.path, language.id))}"${language.id === locale ? ' aria-current="page"' : ''}><img class="tldLanguageFlag" src="${escapeHtml(baseUrl)}/assets/flags/${language.flag}.svg" alt="" aria-hidden="true" /> ${language.label}</a>`).join(' · ')}</nav>`
   return `${navigation}${switcher}${content}`
