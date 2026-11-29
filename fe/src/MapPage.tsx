@@ -1015,6 +1015,7 @@ export default function MapPage() {
     const shortcutIds = sortedShortcutKeys(maps, id)
     const title = titleForMapPath(maps, [id])
     const isCurrentMap = mapPath[0] === id
+    const isCurrentRegion = mapPath.length === 1 && isCurrentMap
     if (locIds.length + shortcutIds.length === 0) {
       return (
         <NavLink
@@ -1028,15 +1029,16 @@ export default function MapPage() {
     }
     const expanded = openMenuGroups.has(id)
     const isActiveBranch = mapPath[0] === id && mapPath.length === 2
+    const isActiveMapGroup = isCurrentRegion || isActiveBranch
     return (
       <div key={id} className="tldMenu__group">
-        <div className={`tldMenu__groupHeader${isActiveBranch ? ' tldMenu__groupHeader--branch-active' : ''}`}>
+        <div className={`tldMenu__groupHeader${isActiveMapGroup ? ' tldMenu__groupHeader--branch-active' : ''}`}>
           <NavLink
             className={({ isActive }) =>
               [
                 'tldMenu__item',
                 'tldMenu__item--grow',
-                isActive ? 'active' : '',
+                isActive || isCurrentRegion || isActiveBranch ? 'active' : '',
                 isActiveBranch ? 'tldMenu__item--branch' : '',
               ]
                 .filter(Boolean)
