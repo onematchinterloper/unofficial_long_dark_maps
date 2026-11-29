@@ -1473,15 +1473,15 @@ export default function MapPage() {
                       ) : <table className="tldPlaceNameGuide__table" aria-label={tier.title}>
                         <thead>
                           <tr>
-                            <th scope="col">{locale === 'en' || placeNameOrder === 'en-local' ? 'English' : localeInfo(locale).label}</th>
-                            {locale !== 'en' && <th scope="col">{placeNameOrder === 'en-local' ? localeInfo(locale).label : 'English'}</th>}
+                            <th scope="col">{placeNameOrder === 'en-local' ? 'English' : localeInfo(locale).label}</th>
+                            <th scope="col">{placeNameOrder === 'en-local' ? localeInfo(locale).label : 'English'}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {sortedRegionPlaceNames(mapPath[0], tier.id, placeNameOrder, locale).map((entry) => (
                             <tr key={entry.english}>
-                              <td>{locale === 'en' || placeNameOrder === 'en-local' ? entry.english : entry.local}</td>
-                              {locale !== 'en' && <td>{placeNameOrder === 'en-local' ? entry.local : entry.english}</td>}
+                              <td>{placeNameOrder === 'en-local' ? entry.english : entry.local}</td>
+                              <td>{placeNameOrder === 'en-local' ? entry.local : entry.english}</td>
                             </tr>
                           ))}
                         </tbody>

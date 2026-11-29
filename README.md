@@ -21,6 +21,16 @@ cd fe
 npm test
 ```
 
+To run these checks automatically before every push, enable the repository's
+pre-push hook once after cloning:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The hook runs `npm test` from `fe/`. This project does not currently have a
+separate lint script.
+
 **Production build locally (same as GitHub Pages):**
 
 ```bash
