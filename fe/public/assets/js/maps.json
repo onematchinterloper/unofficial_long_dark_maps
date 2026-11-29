@@ -227,6 +227,13 @@
         "pilgrim": "https://images.steamusercontent.com/ugc/13234845787225905708/3CCD158148CAF4F6E5651269D63AA378F2C7B361/",
         "interloper": "https://images.steamusercontent.com/ugc/16979676319684412643/EE2D7A9F25D9742C4F9256678705F0A0B8286A48/"
       }
+    },
+    "port-remnant": {
+      "title": "Port Remnant",
+      "map": {
+        "pilgrim": "/assets/img/iron-road/port-remnant-pilgrim.jpg",
+        "interloper": "/assets/img/iron-road/port-remnant-interloper.jpg"
+      }
     }
   },
   "transitions": {
