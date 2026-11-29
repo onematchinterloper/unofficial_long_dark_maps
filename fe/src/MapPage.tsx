@@ -11,7 +11,7 @@ import {
   type RefObject,
 } from 'react'
 import type { MapsData } from './mapsTypes'
-import { getRegionNode, MAP_TYPE_OPTIONS, pickValidMapType, resolveMapUrl } from './mapsTypes'
+import { getRegionNode, MAP_TYPE_OPTIONS, pickValidMapType, resolveMapAssetUrl, resolveMapUrl } from './mapsTypes'
 import {
   readMapTypeFromCookie,
   readMenuCollapsedFromCookie,
@@ -407,8 +407,9 @@ export default function MapPage() {
 
   const selectedMapUrl = useMemo(() => {
     if (!maps) return null
-    return resolveMapUrl(maps, mapPath, mapType)
-  }, [maps, mapPath, mapType])
+    const url = resolveMapUrl(maps, mapPath, mapType)
+    return url ? resolveMapAssetUrl(url, base) : null
+  }, [maps, mapPath, mapType, base])
 
   useLayoutEffect(() => {
     if (isAbout) return

@@ -41,6 +41,11 @@ export type MapsData = {
   transitions: Record<string, RegionNode>
 }
 
+export function resolveMapAssetUrl(url: string, baseUrl: string): string {
+  if (/^(?:[a-z]+:)?\/\//i.test(url) || url.startsWith('data:')) return url
+  return `${baseUrl}${url.replace(/^\/+/, '')}`
+}
+
 export function pickValidMapType(current: string): MapTypeId {
   if (current === 'interloper' || current === 'pilgrim' || current === 'topographic') return current
   return 'pilgrim'

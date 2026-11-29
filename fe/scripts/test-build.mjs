@@ -74,6 +74,9 @@ assert.match(startingPage, /Angler's Den/, 'starting-location directions must be
 assert.match(startingPage, /start-location-interloper-ash-canyon-screenshot-1.webp/)
 assert.match(startingPage, /start-location-interloper-ash-canyon-map-1.webp/)
 const mapPage = readFileSync(new URL('../dist/maps/region/ash-canyon/index.html', import.meta.url), 'utf8')
+const portRemnantPage = readFileSync(new URL('../dist/maps/region/port-remnant/index.html', import.meta.url), 'utf8')
+assert.ok(portRemnantPage.includes('src="/unofficial_long_dark_maps/assets/img/iron-road/port-remnant-pilgrim.jpg"'), 'Port Remnant Pilgrim image must include the GitHub Pages base path')
+assert.ok(portRemnantPage.includes('src="/unofficial_long_dark_maps/assets/img/iron-road/port-remnant-interloper.jpg"'), 'Port Remnant Interloper image must include the GitHub Pages base path')
 assert.match(mapPage, /<img[^>]+alt="Ash Canyon: pilgrim map"/)
 assert.match(mapPage, /<img[^>]+alt="Ash Canyon: interloper map"/)
 
