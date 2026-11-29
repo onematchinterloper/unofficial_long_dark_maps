@@ -75,8 +75,8 @@ assert.match(startingPage, /start-location-interloper-ash-canyon-screenshot-1.we
 assert.match(startingPage, /start-location-interloper-ash-canyon-map-1.webp/)
 const mapPage = readFileSync(new URL('../dist/maps/region/ash-canyon/index.html', import.meta.url), 'utf8')
 const portRemnantPage = readFileSync(new URL('../dist/maps/region/port-remnant/index.html', import.meta.url), 'utf8')
-assert.ok(portRemnantPage.includes('src="/unofficial_long_dark_maps/assets/img/iron-road/port-remnant-pilgrim.jpg"'), 'Port Remnant Pilgrim image must include the GitHub Pages base path')
-assert.ok(portRemnantPage.includes('src="/unofficial_long_dark_maps/assets/img/iron-road/port-remnant-interloper.jpg"'), 'Port Remnant Interloper image must include the GitHub Pages base path')
+assert.ok(portRemnantPage.includes('src="https://images.steamusercontent.com/ugc/14216955206204295630/33EBD074037F3AC9FCA01CA2DB3C1DC532DB6F2F/"'), 'Port Remnant Pilgrim image must use its Steam-hosted source')
+assert.ok(portRemnantPage.includes('src="https://images.steamusercontent.com/ugc/14808442892153759824/427D534021CF55E4F2FEB6061C568BA8E5ED42B4/"'), 'Port Remnant Interloper image must use its Steam-hosted source')
 assert.match(mapPage, /<img[^>]+alt="Ash Canyon: pilgrim map"/)
 assert.match(mapPage, /<img[^>]+alt="Ash Canyon: interloper map"/)
 
