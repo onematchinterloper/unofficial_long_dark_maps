@@ -110,7 +110,7 @@ export default function LanguageMenu() {
           }
         }}
       >
-        <span className="tldLanguageFlag" aria-hidden="true">{current.flag}</span>
+        <img className="tldLanguageFlag" src={`${import.meta.env.BASE_URL}assets/flags/${current.flag}.svg`} alt="" aria-hidden="true" />
         <span lang={locale}>{current.label}</span>
         <span className="tldLanguageSwitch__chevron" aria-hidden="true">▾</span>
       </button>
@@ -126,7 +126,7 @@ export default function LanguageMenu() {
               to={`${localizedPath(route, language.id)}${location.search}${location.hash}`}
               onClick={close}
             >
-              <span className="tldLanguageFlag" aria-hidden="true">{language.flag}</span>
+              <img className="tldLanguageFlag" src={`${import.meta.env.BASE_URL}assets/flags/${language.flag}.svg`} alt="" aria-hidden="true" />
               <span>{language.label}</span>
               <span className="tldLanguageMenu__check" aria-hidden="true">{language.id === locale ? '✓' : ''}</span>
             </Link>

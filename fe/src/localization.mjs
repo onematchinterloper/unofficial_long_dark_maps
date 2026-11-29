@@ -23,18 +23,18 @@ import jaDirections from './starting-directions.ja.json' with { type: 'json' }
 import ruDirections from './starting-directions.ru.json' with { type: 'json' }
 
 export const locales = [
-  { id: 'en', flag: '🇬🇧', prefix: '', label: 'English', ogLocale: 'en_US' },
-  { id: 'zh-Hans', flag: '🇨🇳', prefix: '/zh-hans', label: '简体中文', ogLocale: 'zh_CN' },
-  { id: 'ko', flag: '🇰🇷', prefix: '/ko', label: '한국어', ogLocale: 'ko_KR' },
-  { id: 'ja', flag: '🇯🇵', prefix: '/ja', label: '日本語', ogLocale: 'ja_JP' },
-  { id: 'ru', flag: '🇷🇺', prefix: '/ru', label: 'Русский', ogLocale: 'ru_RU' },
-  { id: 'hu', flag: '🇭🇺', prefix: '/hu', label: 'Magyar', ogLocale: 'hu_HU' },
-  { id: 'cs', flag: '🇨🇿', prefix: '/cs', label: 'Čeština', ogLocale: 'cs_CZ' },
-  { id: 'tr', flag: '🇹🇷', prefix: '/tr', label: 'Türkçe', ogLocale: 'tr_TR' },
-  { id: 'es', flag: '🇪🇸', prefix: '/es', label: 'Español', ogLocale: 'es_ES' },
-  { id: 'it', flag: '🇮🇹', prefix: '/it', label: 'Italiano', ogLocale: 'it_IT' },
-  { id: 'uk', flag: '🇺🇦', prefix: '/uk', label: 'Українська', ogLocale: 'uk_UA' },
-  { id: 'th', flag: '🇹🇭', prefix: '/th', label: 'ไทย', ogLocale: 'th_TH' },
+  { id: 'en', flag: 'gb', prefix: '', label: 'English', ogLocale: 'en_US' },
+  { id: 'zh-Hans', flag: 'cn', prefix: '/zh-hans', label: '简体中文', ogLocale: 'zh_CN' },
+  { id: 'ko', flag: 'kr', prefix: '/ko', label: '한국어', ogLocale: 'ko_KR' },
+  { id: 'ja', flag: 'jp', prefix: '/ja', label: '日本語', ogLocale: 'ja_JP' },
+  { id: 'ru', flag: 'ru', prefix: '/ru', label: 'Русский', ogLocale: 'ru_RU' },
+  { id: 'hu', flag: 'hu', prefix: '/hu', label: 'Magyar', ogLocale: 'hu_HU' },
+  { id: 'cs', flag: 'cz', prefix: '/cs', label: 'Čeština', ogLocale: 'cs_CZ' },
+  { id: 'tr', flag: 'tr', prefix: '/tr', label: 'Türkçe', ogLocale: 'tr_TR' },
+  { id: 'es', flag: 'es', prefix: '/es', label: 'Español', ogLocale: 'es_ES' },
+  { id: 'it', flag: 'it', prefix: '/it', label: 'Italiano', ogLocale: 'it_IT' },
+  { id: 'uk', flag: 'ua', prefix: '/uk', label: 'Українська', ogLocale: 'uk_UA' },
+  { id: 'th', flag: 'th', prefix: '/th', label: 'ไทย', ogLocale: 'th_TH' },
 ]
 export const localePacks = { en: english, 'zh-Hans': chinese, ko: korean, ja: japanese, ru: russian, hu: huPack, cs: csPack, tr: trPack, es: esPack, it: itPack, uk: ukPack, th: thPack }
 export const directionPacks = { 'zh-Hans': zhDirections, ko: koDirections, ja: jaDirections, ru: ruDirections, hu: huDirections, cs: csDirections, tr: trDirections, es: esDirections, it: itDirections, uk: ukDirections, th: thDirections }
