@@ -105,7 +105,7 @@ const REGION_PLACE_NAMES: Record<string, { group: 'key' | 'landmark' | 'generic'
 function sortedRegionPlaceNames(region: string, group: 'key' | 'landmark' | 'generic', direction: 'en-local' | 'local-en', locale: string) {
   const collator = new Intl.Collator(direction === 'en-local' ? 'en' : locale === 'zh-Hans' ? 'zh-Hans-u-co-pinyin' : locale, { sensitivity: 'base' })
   return (REGION_PLACE_NAMES[region] ?? [])
-    .map((entry) => ({ ...entry, local: localizedNameValue(entry.english, locale) }))
+    .map((entry) => ({ ...entry, local: locale === 'en' ? entry.english : localizedNameValue(entry.english, locale) }))
     .filter((entry) => entry.group === group && entry.local)
     .sort((a, b) => collator.compare(direction === 'en-local' ? a.english : a.local!, direction === 'en-local' ? b.english : b.local!))
 }
@@ -448,7 +448,10 @@ export default function MapPage() {
     if (!locationId) return [regionId]
     return [regionId, locationId]
   }, [regionId, locationId])
-  const showPlaceGuide = locale !== 'en' && mapPath.length === 1 && (REGION_PLACE_NAMES[mapPath[0]] ?? []).some((entry) => localizedNameValue(entry.english, locale))
+  const regionPlaceNames = mapPath[0] ? REGION_PLACE_NAMES[mapPath[0]] ?? [] : []
+  const showPlaceGuide = mapPath.length === 1 && (locale === 'en'
+    ? regionPlaceNames.length > 0
+    : regionPlaceNames.some((entry) => localizedNameValue(entry.english, locale)))
 
   const sectionRoot = href(isStartingSection ? '/starting-locations' : '/maps')
   const startingModeForRegion = (id: string, modeOverride?: string) =>
@@ -1011,6 +1014,7 @@ export default function MapPage() {
     const locIds = sortedLocationKeys(maps, id)
     const shortcutIds = sortedShortcutKeys(maps, id)
     const title = titleForMapPath(maps, [id])
+    const isCurrentMap = mapPath[0] === id
     if (locIds.length + shortcutIds.length === 0) {
       return (
         <NavLink
@@ -1023,16 +1027,17 @@ export default function MapPage() {
       )
     }
     const expanded = openMenuGroups.has(id)
+    const isActiveBranch = mapPath[0] === id && mapPath.length === 2
     return (
       <div key={id} className="tldMenu__group">
-        <div className="tldMenu__groupHeader">
+        <div className={`tldMenu__groupHeader${isActiveBranch ? ' tldMenu__groupHeader--branch-active' : ''}`}>
           <NavLink
             className={({ isActive }) =>
               [
                 'tldMenu__item',
                 'tldMenu__item--grow',
                 isActive ? 'active' : '',
-                mapPath[0] === id && mapPath[1] ? 'tldMenu__item--branch' : '',
+                isActiveBranch ? 'tldMenu__item--branch' : '',
               ]
                 .filter(Boolean)
                 .join(' ')
@@ -1058,9 +1063,12 @@ export default function MapPage() {
               <NavLink
                 key={loc}
                 className={({ isActive }) =>
-                  isActive
-                    ? 'tldMenu__item tldMenu__item--sub active'
-                    : 'tldMenu__item tldMenu__item--sub'
+                  [
+                    'tldMenu__item',
+                    'tldMenu__item--sub',
+                    isActive ? 'active' : '',
+                    isCurrentMap ? 'tldMenu__item--currentConnection' : '',
+                  ].filter(Boolean).join(' ')
                 }
                 to={toLocation(id, loc)}
               >
@@ -1070,11 +1078,7 @@ export default function MapPage() {
             {shortcutIds.map((shortcut) => (
               <NavLink
                 key={`shortcut-${shortcut}`}
-                className={({ isActive }) =>
-                  isActive
-                    ? 'tldMenu__item tldMenu__item--sub active'
-                    : 'tldMenu__item tldMenu__item--sub'
-                }
+                className={() => `tldMenu__item tldMenu__item--sub${isCurrentMap ? ' tldMenu__item--currentConnection' : ''}`}
                 to={toRegion(shortcut)}
                 onClick={() => {
                   setOpenMenuGroups((prev) => {
@@ -1353,7 +1357,7 @@ export default function MapPage() {
         <div className="tldMain" aria-hidden={narrow && drawerOpen ? true : undefined}>
           {mapTopBar}
           {locale !== 'en' && <h1 className="tld-sr-only">{t('site.mapHeading', { name: t(viewerTitle) })}</h1>}
-          <section className={['tld__viewer', showPlaceGuide && placeGuideOpen && 'tld__viewer--placeGuide'].filter(Boolean).join(' ')} aria-label={t("Map viewer")}>
+          <section className="tld__viewer" aria-label={t("Map viewer")}>
             {showPlaceGuide && !placeGuideOpen && (
               <button className="tldPlaceNameGuide__trigger" type="button" aria-expanded="false" onClick={() => setPlaceGuideOpen(true)}>{t('mapGuide.trigger')}</button>
             )}
@@ -1446,10 +1450,10 @@ export default function MapPage() {
                   <button type="button" aria-label={t('mapGuide.close')} onClick={() => setPlaceGuideOpen(false)}>×</button>
                 </div>
                 <p className="tldPlaceNameGuide__intro">{t('site.mapIntro')}</p>
-                <div className="tldPlaceNameGuide__direction" role="group" aria-label={t('mapGuide.order')}>
+                {locale !== 'en' && <div className="tldPlaceNameGuide__direction" role="group" aria-label={t('mapGuide.order')}>
                   <button type="button" aria-pressed={placeNameOrder === 'en-local'} onClick={() => setPlaceNameOrder('en-local')}>{`EN → ${locale === 'zh-Hans' ? 'ZH' : locale.toUpperCase()}`}</button>
                   <button type="button" aria-pressed={placeNameOrder === 'local-en'} onClick={() => setPlaceNameOrder('local-en')}>{`${locale === 'zh-Hans' ? 'ZH' : locale.toUpperCase()} → EN`}</button>
-                </div>
+                </div>}
                 <div className="tldPlaceNameGuide__tiers">
                   {([
                     { id: 'key', title: t('mapGuide.keyPlaces') },
@@ -1458,22 +1462,28 @@ export default function MapPage() {
                   ] as const).filter((tier) => sortedRegionPlaceNames(mapPath[0], tier.id, placeNameOrder, locale).length > 0).map((tier) => (
                     <section className={`tldPlaceNameGuide__tier tldPlaceNameGuide__tier--${tier.id}`} key={tier.id}>
                       <h3>{tier.title}</h3>
-                      <table className="tldPlaceNameGuide__table" aria-label={tier.title}>
+                      {locale === 'en' ? (
+                        <ul className="tldPlaceNameGuide__englishList" aria-label={tier.title}>
+                          {sortedRegionPlaceNames(mapPath[0], tier.id, placeNameOrder, locale).map((entry) => (
+                            <li key={entry.english}>{entry.english}</li>
+                          ))}
+                        </ul>
+                      ) : <table className="tldPlaceNameGuide__table" aria-label={tier.title}>
                         <thead>
                           <tr>
-                            <th scope="col">{placeNameOrder === 'en-local' ? 'English' : localeInfo(locale).label}</th>
-                            <th scope="col">{placeNameOrder === 'en-local' ? localeInfo(locale).label : 'English'}</th>
+                            <th scope="col">{locale === 'en' || placeNameOrder === 'en-local' ? 'English' : localeInfo(locale).label}</th>
+                            {locale !== 'en' && <th scope="col">{placeNameOrder === 'en-local' ? localeInfo(locale).label : 'English'}</th>}
                           </tr>
                         </thead>
                         <tbody>
                           {sortedRegionPlaceNames(mapPath[0], tier.id, placeNameOrder, locale).map((entry) => (
                             <tr key={entry.english}>
-                              <td>{placeNameOrder === 'en-local' ? entry.english : entry.local}</td>
-                              <td>{placeNameOrder === 'en-local' ? entry.local : entry.english}</td>
+                              <td>{locale === 'en' || placeNameOrder === 'en-local' ? entry.english : entry.local}</td>
+                              {locale !== 'en' && <td>{placeNameOrder === 'en-local' ? entry.local : entry.english}</td>}
                             </tr>
                           ))}
                         </tbody>
-                      </table>
+                      </table>}
                     </section>
                   ))}
                 </div>

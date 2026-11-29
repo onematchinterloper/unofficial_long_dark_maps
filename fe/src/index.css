@@ -1218,10 +1218,19 @@ body {
   border-color: rgba(255, 255, 255, 0.22);
 }
 
-.tldMenu__group:has(.tldMenu__item--sub.active) .tldMenu__groupHeader {
-  background: rgba(255, 210, 120, 0.08);
-  border-color: rgba(255, 210, 120, 0.45);
-  box-shadow: inset 3px 0 rgba(255, 210, 120, 0.8);
+.tldMenu__groupHeader--branch-active {
+  background: #ffd278;
+  border-color: #ffd278;
+  box-shadow: inset 3px 0 #e5a928;
+}
+
+.tldMenu__groupHeader--branch-active .tldMenu__item--grow,
+.tldMenu__groupHeader--branch-active .tldMenu__chevron {
+  color: #211a0c;
+}
+
+.tldMenu__groupHeader--branch-active .tldMenu__item--grow {
+  font-weight: 800;
 }
 
 .tldMenu__groupHeader .tldMenu__item--grow {
@@ -1311,6 +1320,19 @@ body {
 
 .tldMenu__item--sub:hover {
   background: rgba(255, 255, 255, 0.08);
+}
+
+.tldMenu__item--currentConnection {
+  border-color: rgba(255, 210, 120, 0.72);
+  background: rgba(255, 190, 70, 0.2);
+  box-shadow: inset 3px 0 #d99a2b;
+  color: #ffe0a0;
+  font-weight: 650;
+}
+
+.tldMenu__item--currentConnection:hover {
+  border-color: #ffd278;
+  background: rgba(255, 190, 70, 0.3);
 }
 
 .tldMenu__item--sub.active {
@@ -1763,17 +1785,6 @@ html:not([lang="en"]) .tldMenu__row {
 .tldLocaleIntro__toggleLabel { display: none; }
 .tldLocaleIntro h1 { margin: 0 0 4px; font-size: 1rem; }
 .tldLocaleIntro p { margin: 0; font-size: 0.8rem; color: #bdbdbd; line-height: 1.6; }
-.tld__viewer--placeGuide {
-  display: flex;
-  align-items: stretch;
-  justify-content: initial;
-}
-.tld__viewer--placeGuide .tldViewer {
-  flex: 1 1 auto;
-  width: auto;
-  min-width: 0;
-  height: auto;
-}
 .tldPlaceNameGuide__trigger {
   position: absolute;
   z-index: 11;
@@ -1792,18 +1803,21 @@ html:not([lang="en"]) .tldMenu__row {
   cursor: pointer;
 }
 .tldPlaceNameGuide {
-  position: relative;
+  position: absolute;
   z-index: 12;
-  flex: 0 0 270px;
   width: 270px;
-  max-height: 100%;
+  max-height: calc(100% - 24px);
   overflow: auto;
+  top: 12px;
+  right: 12px;
   padding: 8px 9px;
-  border-left: 1px solid rgba(255, 255, 255, 0.16);
-  background: #181818;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: rgba(24, 24, 24, 0.94);
   color: #fff;
   font-size: 0.76rem;
   line-height: 1.25;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
 }
 .tldPlaceNameGuide__heading {
   display: flex;
@@ -1888,6 +1902,18 @@ html:not([lang="en"]) .tldMenu__row {
   font-size: 0.7rem;
   font-weight: 600;
 }
+.tldPlaceNameGuide__englishList {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tldPlaceNameGuide__englishList li {
+  padding: 3px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  overflow-wrap: anywhere;
+}
 .tldPlaceNameGuide__note { margin: 5px 0 0; color: #aaa; font-size: 0.68rem; }
 @media (max-width: 1023px) {
   .tldLocaleIntro summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
@@ -1896,17 +1922,12 @@ html:not([lang="en"]) .tldMenu__row {
   .tldLocaleIntro summary::after { content: '+'; color: #bdbdbd; font-size: 1.2rem; line-height: 1; }
   .tldLocaleIntro[open] summary::after { content: '−'; }
   .tldLocaleIntro p { padding-top: 8px; }
-  .tld__viewer--placeGuide { display: block; }
   .tldPlaceNameGuide {
-    position: absolute;
     top: 50%;
     right: 8px;
     width: min(270px, calc(100% - 16px));
     max-height: 72%;
     transform: translateY(-50%);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
   }
   .tldPlaceNameGuide__direction button,
   .tldPlaceNameGuide__heading button { min-height: 44px; }
