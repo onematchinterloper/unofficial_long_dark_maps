@@ -5,6 +5,7 @@ export function localeInfo(locale?: string): (typeof locales)[number]
 export function localeFromPath(path: string): LocaleId
 export function unlocalizedPath(path: string): string
 export function localizedPath(path: string, locale?: string): string
+export function localizedNameValue(value: string, locale?: string): string | null
 export function localizeName(value: string, locale?: string): string
 export function translate(value: string, locale?: string, parameters?: Record<string, string | number>): string
 export function localizedMetadata(options: MetadataOptions): { title: string; description: string }
