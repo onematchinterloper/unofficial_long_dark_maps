@@ -28,6 +28,24 @@ import StartingLocationsPage from './StartingLocationsPage'
 import StartingLocationPlaceholderPage from './StartingLocationPlaceholderPage'
 import { canonicalPath } from './canonical-path.mjs'
 import { pageMetadata } from './page-metadata.mjs'
+import {
+  MAX_DRAWING_PINS,
+  MAX_PIN_LABEL_LENGTH,
+  drawingFromSearch,
+  drawingViewFromSearch,
+  drawingUrlFits,
+  encodeDrawing,
+  encodeDrawingView,
+} from './drawing-state.mjs'
+import type { DecodedDrawingView, DrawingView } from './drawing-state.mjs'
+
+type DrawingPin = { id: number; x: number; y: number; label: string }
+type MapDrawing = { pins: DrawingPin[]; connections: [number, number][] }
+type DrawingTool = 'pan' | 'pin'
+type DrawingPositions = {
+  pins: Map<number, { x: number; y: number }>
+  preview: { x: number; y: number } | null
+}
 
 const NARROW_LAYOUT_MQ = '(max-width: 1023px)'
 const MIN_MENU_WIDTH = 240
@@ -405,7 +423,18 @@ export default function MapPage() {
   const { locale, t, href } = useLocale()
   const narrow = useNarrowLayout()
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const [mapType, setMapType] = useState(() => pickValidMapType(readMapTypeFromCookie()))
+  const [mapType, setMapType] = useState(() => pickValidMapType(new URLSearchParams(window.location.search).get('mapType') ?? readMapTypeFromCookie()))
+  const [drawing, setDrawing] = useState<MapDrawing>(() => drawingFromSearch(window.location.search).drawing)
+  const [drawingError, setDrawingError] = useState<string | null>(() => drawingFromSearch(window.location.search).error)
+  const [cameraToRestore, setCameraToRestore] = useState<DecodedDrawingView | null>(() => drawingViewFromSearch(window.location.search))
+  const [drawingTool, setDrawingTool] = useState<DrawingTool>('pan')
+  const [pinsPanelOpen, setPinsPanelOpen] = useState(true)
+  const [pinDragPreview, setPinDragPreview] = useState<{ id: number; x: number; y: number } | null>(null)
+  const [placementPreview, setPlacementPreview] = useState<{ x: number; y: number } | null>(null)
+  const pinDragRef = useRef<{ id: number; pointerId: number; startX: number; startY: number; moved: boolean } | null>(null)
+  const pinDragPositionRef = useRef<{ x: number; y: number } | null>(null)
+  const suppressPinClickRef = useRef(false)
+  const lastWrittenSearchRef = useRef<string | null>(null)
   const [maps, setMaps] = useState<MapsData | null>(null)
   const [catalogStatus, setCatalogStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [imageStatus, setImageStatus] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -430,6 +459,7 @@ export default function MapPage() {
   const zoomFocusRef = useRef<null | { u: number; v: number; clientX: number; clientY: number }>(null)
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
+  const mapChangeCameraRef = useRef<DrawingView | null>(null)
   const [showViewerHint, setShowViewerHint] = useState(true)
   /** Natural pixel size of bundled homemap.webp (needed for SVG region overlay aligned with clicks). */
   const [startMapNaturalSize, setStartMapNaturalSize] = useState<{ w: number; h: number } | null>(null)
@@ -448,6 +478,219 @@ export default function MapPage() {
     if (!locationId) return [regionId]
     return [regionId, locationId]
   }, [regionId, locationId])
+
+  useEffect(() => {
+    if (lastWrittenSearchRef.current === location.search) {
+      lastWrittenSearchRef.current = null
+      return
+    }
+    const parsed = drawingFromSearch(location.search)
+    setDrawing(parsed.drawing)
+    setDrawingError(parsed.error)
+    const sharedView = drawingViewFromSearch(location.search)
+    setCameraToRestore(sharedView)
+    if (!sharedView) {
+      setZoom(1)
+      setPan({ x: 0, y: 0 })
+    }
+    setDrawingTool('pan')
+    setMapType(pickValidMapType(new URLSearchParams(location.search).get('mapType') ?? readMapTypeFromCookie()))
+  }, [location.pathname, location.search])
+
+  useEffect(() => {
+    if (!searchParams.has('mapType')) writeMapTypeToCookie(mapType)
+  }, [mapType, searchParams])
+
+  useEffect(() => {
+    if (drawingTool !== 'pin') return
+    const cancelInteraction = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setDrawingTool('pan')
+      setPlacementPreview(null)
+    }
+    window.addEventListener('keydown', cancelInteraction)
+    return () => window.removeEventListener('keydown', cancelInteraction)
+  }, [drawingTool])
+
+  const replaceSearchParams = (params: URLSearchParams) => {
+    const query = params.toString()
+    const search = query ? `?${query}` : ''
+    if (search === location.search) return
+    lastWrittenSearchRef.current = search
+    navigate(`${location.pathname}${search}${location.hash}`, { replace: true })
+  }
+
+  const readCurrentMapView = (): DrawingView | null => {
+    const viewerRect = activeViewerRef.current?.getBoundingClientRect()
+    const imageRect = activeImageRef.current?.getBoundingClientRect()
+    if (!viewerRect || !imageRect || viewerRect.width < 1 || viewerRect.height < 1 || imageRect.width < 1 || imageRect.height < 1) return null
+    return {
+      version: 2,
+      visibleWidth: viewerRect.width / imageRect.width,
+      centerX: (viewerRect.left + viewerRect.width / 2 - imageRect.left) / imageRect.width,
+      centerY: (viewerRect.top + viewerRect.height / 2 - imageRect.top) / imageRect.height,
+    }
+  }
+
+  const commitDrawing = (next: MapDrawing, nextMapType = mapType) => {
+    const params = new URLSearchParams(location.search)
+    params.set('draw', encodeDrawing(next))
+    params.set('mapType', nextMapType)
+    const view = readCurrentMapView()
+    const encodedView = view && encodeDrawingView(view)
+    if (encodedView) params.set('drawView', encodedView)
+    if (!drawingUrlFits(`${location.pathname}`, params)) {
+      setDrawingError('too-long')
+      return false
+    }
+    setDrawing(next)
+    setDrawingError(null)
+    replaceSearchParams(params)
+    return true
+  }
+
+  const changeMapType = (nextMapType: string) => {
+    mapChangeCameraRef.current = readCurrentMapView()
+    if (searchParams.has('draw')) {
+      if (!commitDrawing(drawing, pickValidMapType(nextMapType))) return
+    } else if (searchParams.has('mapType')) {
+      const params = new URLSearchParams(location.search)
+      params.set('mapType', pickValidMapType(nextMapType))
+      replaceSearchParams(params)
+    }
+    setMapType(pickValidMapType(nextMapType))
+  }
+
+  const addDrawingPin = (clientX: number, clientY: number) => {
+    const image = activeImageRef.current
+    if (!image || !image.naturalWidth || drawing.pins.length >= MAX_DRAWING_PINS) {
+      setDrawingError(drawing.pins.length >= MAX_DRAWING_PINS ? 'pin-limit' : null)
+      return
+    }
+    const rect = image.getBoundingClientRect()
+    if (rect.width < 1 || rect.height < 1) return
+    if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return
+    const pin: DrawingPin = {
+      id: Math.max(0, ...drawing.pins.map(item => item.id)) + 1,
+      x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+      y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)),
+      label: '',
+    }
+    if (commitDrawing({ ...drawing, pins: [...drawing.pins, pin] })) {
+      setDrawingTool('pan')
+      setPlacementPreview(null)
+    }
+  }
+
+  const handlePinClick = (pin: DrawingPin, event: React.MouseEvent<HTMLButtonElement>) => {
+    if (suppressPinClickRef.current) {
+      suppressPinClickRef.current = false
+      return
+    }
+    if (drawingTool === 'pin') {
+      if (event.detail === 0) {
+        const image = activeImageRef.current
+        const rect = image?.getBoundingClientRect()
+        if (rect) addDrawingPin(rect.left + pin.x * rect.width, rect.top + pin.y * rect.height)
+      } else addDrawingPin(event.clientX, event.clientY)
+      return
+    }
+  }
+
+  const reorderDrawingPins = (fromId: number, toId: number) => {
+    if (fromId === toId) return
+    const fromIndex = drawing.pins.findIndex(pin => pin.id === fromId)
+    const toIndex = drawing.pins.findIndex(pin => pin.id === toId)
+    if (fromIndex < 0 || toIndex < 0) return
+    const reordered = [...drawing.pins]
+    const [moved] = reordered.splice(fromIndex, 1)
+    if (!moved) return
+    reordered.splice(toIndex, 0, moved)
+    const idMap = new Map(reordered.map((pin, index) => [pin.id, index + 1]))
+    const pins = reordered.map((pin, index) => ({ ...pin, id: index + 1 }))
+    const connections = drawing.connections.map(([a, b]) => [idMap.get(a)!, idMap.get(b)!] as [number, number])
+    commitDrawing({ pins, connections })
+  }
+
+  const onPinPointerDown = (event: React.PointerEvent<HTMLButtonElement>, pin: DrawingPin) => {
+    event.stopPropagation()
+    if (drawingTool === 'pin') return
+    try { event.currentTarget.setPointerCapture(event.pointerId) } catch { /* Synthetic events may not support capture. */ }
+    pinDragRef.current = { id: pin.id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, moved: false }
+    pinDragPositionRef.current = { x: pin.x, y: pin.y }
+  }
+
+  const onPinPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+    event.stopPropagation()
+    const drag = pinDragRef.current
+    const image = activeImageRef.current
+    if (!drag || drag.pointerId !== event.pointerId) {
+      if (drawingTool === 'pin') updatePlacementPreview(event.clientX, event.clientY)
+      return
+    }
+    if (!image) return
+    const rect = image.getBoundingClientRect()
+    if (rect.width < 1 || rect.height < 1) return
+    if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 4) drag.moved = true
+    const position = {
+      x: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
+      y: Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height)),
+    }
+    pinDragPositionRef.current = position
+    setPinDragPreview({ id: drag.id, ...position })
+  }
+
+  const onPinPointerUp = (event: React.PointerEvent<HTMLButtonElement>, cancelled = false) => {
+    event.stopPropagation()
+    const drag = pinDragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    pinDragRef.current = null
+    const position = pinDragPositionRef.current
+    pinDragPositionRef.current = null
+    setPinDragPreview(null)
+    if (!cancelled && drag.moved && position) {
+      suppressPinClickRef.current = true
+      const pins = drawing.pins.map(pin => pin.id === drag.id ? { ...pin, ...position } : pin)
+      commitDrawing({ ...drawing, pins })
+      window.setTimeout(() => { suppressPinClickRef.current = false }, 0)
+    }
+  }
+
+  const updatePinLabel = (pinId: number, label: string) => {
+    const pins = drawing.pins.map(pin => pin.id === pinId ? { ...pin, label: label.slice(0, MAX_PIN_LABEL_LENGTH) } : pin)
+    commitDrawing({ ...drawing, pins })
+  }
+
+  const updatePlacementPreview = (clientX: number, clientY: number) => {
+    const rect = activeImageRef.current?.getBoundingClientRect()
+    if (!rect || rect.width < 1 || rect.height < 1 || clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
+      setPlacementPreview(null)
+      return
+    }
+    setPlacementPreview({ x: (clientX - rect.left) / rect.width, y: (clientY - rect.top) / rect.height })
+  }
+
+  const removeDrawingPin = (pinId: number) => {
+    const remaining = drawing.pins.filter(pin => pin.id !== pinId)
+    const idMap = new Map(remaining.map((pin, index) => [pin.id, index + 1]))
+    const pins = remaining.map((pin, index) => ({ ...pin, id: index + 1 }))
+    const connections = drawing.connections
+      .filter(([a, b]) => a !== pinId && b !== pinId)
+      .map(([a, b]) => [idMap.get(a)!, idMap.get(b)!] as [number, number])
+    commitDrawing({ pins, connections })
+  }
+
+  const clearDrawing = () => {
+    const params = new URLSearchParams(location.search)
+    params.delete('draw')
+    params.delete('drawView')
+    params.delete('mapType')
+    replaceSearchParams(params)
+    setDrawing({ pins: [], connections: [] })
+    setDrawingError(null)
+    setDrawingTool('pan')
+    setPlacementPreview(null)
+  }
   const regionPlaceNames = mapPath[0] ? REGION_PLACE_NAMES[mapPath[0]] ?? [] : []
   const showPlaceGuide = mapPath.length === 1 && (locale === 'en'
     ? regionPlaceNames.length > 0
@@ -466,6 +709,8 @@ export default function MapPage() {
       : `${sectionRoot}/region/${encodeURIComponent(rid)}/${encodeURIComponent(lid)}`
 
   const inViewer = mapPath.length > 0
+  const activeViewerRef = inViewer ? viewerRef : startViewerRef
+  const activeImageRef = inViewer ? viewerImgRef : startImgRef
   const maxZoom = 15
 
   const base = import.meta.env.BASE_URL
@@ -537,15 +782,48 @@ export default function MapPage() {
     return fitWidth * zoom
   }, [narrow, startMapNaturalSize, viewerViewportSize, zoom])
 
+  useLayoutEffect(() => {
+    if (!cameraToRestore || isAbout || isStartingLocations || (isStartingSection && inViewer)) return
+    if (!viewerViewportSize.width || !viewerViewportSize.height) return
+    const viewer = activeViewerRef.current
+    const image = activeImageRef.current
+    if (!viewer || !image?.naturalWidth) return
+    const viewerRect = viewer.getBoundingClientRect()
+    const imageRect = image.getBoundingClientRect()
+    if (viewerRect.width < 1 || viewerRect.height < 1 || imageRect.width < 1 || imageRect.height < 1) return
+    const fitImageWidth = imageRect.width / zoom
+    const requestedZoom = viewerRect.width / (cameraToRestore.visibleWidth * fitImageWidth)
+    const targetZoom = Math.max(0.5, Math.min(maxZoom, requestedZoom))
+    if (Math.abs(zoom - targetZoom) > 0.0005) {
+      setZoom(targetZoom)
+      return
+    }
+    const centerX = viewerRect.left + viewerRect.width / 2
+    const centerY = viewerRect.top + viewerRect.height / 2
+    const errorX = centerX - (imageRect.left + cameraToRestore.centerX * imageRect.width)
+    const errorY = centerY - (imageRect.top + cameraToRestore.centerY * imageRect.height)
+    setPan(current => ({ x: current.x + errorX, y: current.y + errorY }))
+    setCameraToRestore(null)
+  }, [cameraToRestore, inViewer, isAbout, isStartingLocations, isStartingSection, selectedMapUrl, startMapNaturalSize, viewerImageSize, viewerViewportSize, zoom])
+
   // Reset pan/zoom when switching maps or map type.
   useEffect(() => {
     zoomFocusRef.current = null
-    setZoom(1)
-    setPan({ x: 0, y: 0 })
+    // On initial load, selectedMapUrl becomes available after the map catalog
+    // loads. Keep the camera from the URL so this loading transition cannot
+    // overwrite the view that the restore layout effect just applied.
+    if (!cameraToRestore) {
+      setZoom(1)
+      setPan({ x: 0, y: 0 })
+    }
     setDragging(false)
     setViewerImageSize({ width: 0, height: 0 })
     setImageStatus(selectedMapUrl ? 'loading' : 'ready')
     setImageRetry(0)
+    if (mapChangeCameraRef.current) {
+      setCameraToRestore(mapChangeCameraRef.current)
+      mapChangeCameraRef.current = null
+    }
   }, [selectedMapUrl])
 
   const fitMap = () => {
@@ -577,6 +855,12 @@ export default function MapPage() {
   }
 
   const onViewerKeyDown = (event: React.KeyboardEvent) => {
+    if (event.target === event.currentTarget && drawingTool === 'pin' && (event.key === 'Enter' || event.key === ' ')) {
+      const viewer = activeViewerRef.current
+      if (viewer) addDrawingPin(viewer.getBoundingClientRect().left + viewer.clientWidth / 2, viewer.getBoundingClientRect().top + viewer.clientHeight / 2)
+      event.preventDefault()
+      return
+    }
     const panStep = event.shiftKey ? 120 : 48
     if (event.key === '+' || event.key === '=') zoomFromViewerCenter(1.25)
     else if (event.key === '-' || event.key === '_') zoomFromViewerCenter(0.8)
@@ -645,6 +929,26 @@ export default function MapPage() {
     }
   }, [inViewer, selectedMapUrl, mapPath])
 
+  useEffect(() => {
+    const paramsAtRender = new URLSearchParams(location.search)
+    const drawingIsShareable = drawing.pins.length > 0 || drawingTool === 'pin' || paramsAtRender.has('draw')
+    if (!drawingIsShareable || cameraToRestore || isAbout || isStartingLocations || (isStartingSection && inViewer)) return
+    const timer = window.setTimeout(() => {
+      const view = readCurrentMapView()
+      const encodedView = view && encodeDrawingView(view)
+      if (!encodedView) return
+      const params = new URLSearchParams(location.search)
+      if (params.get('drawView') === encodedView) return
+      params.set('drawView', encodedView)
+      if (!drawingUrlFits(location.pathname, params)) {
+        setDrawingError('too-long')
+        return
+      }
+      replaceSearchParams(params)
+    }, 180)
+    return () => window.clearTimeout(timer)
+  }, [cameraToRestore, drawing.pins.length, drawingTool, inViewer, isAbout, isStartingLocations, isStartingSection, location.hash, location.pathname, location.search, pan, startMapNaturalSize, viewerImageSize, viewerViewportSize, zoom])
+
   // Pointer-based drag/pinch.
   const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map())
   const pinchRef = useRef<{
@@ -668,7 +972,7 @@ export default function MapPage() {
 
     if (pointersRef.current.size === 1) {
       dragStartRef.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y }
-      setDragging(true)
+      setDragging(drawingTool === 'pan')
     } else if (pointersRef.current.size === 2) {
       hadTwoPointGestureRef.current = true
       const pts = Array.from(pointersRef.current.values())
@@ -690,10 +994,14 @@ export default function MapPage() {
   }
 
   const onPointerMove = (e: React.PointerEvent) => {
-    if (!pointersRef.current.has(e.pointerId)) return
+    if (!pointersRef.current.has(e.pointerId)) {
+      if (drawingTool === 'pin') updatePlacementPreview(e.clientX, e.clientY)
+      return
+    }
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
 
     if (pointersRef.current.size === 1) {
+      if (drawingTool !== 'pan') return
       const start = dragStartRef.current
       if (!start) return
       const dx = e.clientX - start.x
@@ -725,7 +1033,7 @@ export default function MapPage() {
     }
   }
 
-  const onPointerUpOrCancel = (e: React.PointerEvent) => {
+  const onPointerUpOrCancel = (e: React.PointerEvent, cancelled = false) => {
     pointersRef.current.delete(e.pointerId)
     if (pointersRef.current.size < 2) {
       pinchRef.current = null
@@ -741,7 +1049,12 @@ export default function MapPage() {
       }
     }
     if (pointersRef.current.size === 0) {
+      if (!cancelled && drawingTool === 'pin' && dragStartRef.current && !hadTwoPointGestureRef.current) {
+        const d = dragStartRef.current
+        if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10) addDrawingPin(e.clientX, e.clientY)
+      }
       if (
+        drawingTool === 'pan' &&
         !isDev &&
         !inViewer &&
         dragStartRef.current &&
@@ -772,6 +1085,13 @@ export default function MapPage() {
   }
 
   const viewerTitle = useMemo(() => titleForMapPath(maps, mapPath), [maps, mapPath])
+  const drawingPositions = useMemo<DrawingPositions>(() => {
+    const displayPins = drawing.pins.map(pin => pinDragPreview?.id === pin.id ? { ...pin, ...pinDragPreview } : pin)
+    return {
+      pins: new Map(displayPins.map(pin => [pin.id, { x: pin.x, y: pin.y }])),
+      preview: placementPreview,
+    }
+  }, [drawing, pinDragPreview, placementPreview])
 
   const menuRegionTitle = isAbout
     ? 'About & credits'
@@ -846,6 +1166,76 @@ export default function MapPage() {
     </div>
   )
 
+  const pinsPanelContents = (
+    <>
+      <div className="tldPinsPanel__heading">
+        <strong>{t('Pins')}</strong>
+        <button type="button" title={t('Close pins')} aria-label={t('Close pins')} onClick={() => setPinsPanelOpen(false)}>×</button>
+      </div>
+      {drawingError && <p className="tldPinsPanel__status" role="status">{t(drawingError === 'too-long' ? 'Drawing link is too long' : drawingError === 'pin-limit' ? 'Pin limit reached' : 'Drawing link could not be read')}</p>}
+      {drawing.pins.length === 0 ? <p className="tldPinsPanel__empty">{t('No pins yet')}</p> : (
+      <ol className="tldPinsPanel__list">
+        {drawing.pins.map((pin, index) => {
+          const nextPin = drawing.pins[index + 1]
+          const fromLabel = `${index + 1}${pin.label.trim() ? ` (${pin.label.trim()})` : ''}`
+          const toLabel = `${index + 2}${nextPin?.label.trim() ? ` (${nextPin.label.trim()})` : ''}`
+          const connected = Boolean(nextPin && drawing.connections.some(([a, b]) => (a === pin.id && b === nextPin.id) || (a === nextPin.id && b === pin.id)))
+          const tooltip = nextPin
+            ? connected
+              ? t('Disconnect pin {from} from {to}', { from: fromLabel, to: toLabel })
+              : t('Connect pin {from} to {to}', { from: fromLabel, to: toLabel })
+            : t('No next pin')
+          return (
+          <li key={pin.id}>
+            <span className="tldPinsPanel__number">{index + 1}.</span>
+            <input
+              className="tldPinsPanel__label"
+              type="text"
+              value={pin.label}
+              maxLength={MAX_PIN_LABEL_LENGTH}
+              placeholder={t('Pin label')}
+              aria-label={t('Pin {number}: {label}', { number: String(index + 1), label: pin.label || t('Unlabeled') })}
+              onChange={event => updatePinLabel(pin.id, event.target.value)}
+            />
+            <button type="button" className="tldPinsPanel__iconButton" title={t('Move pin up')} aria-label={t('Move pin up')} disabled={index === 0} onClick={() => reorderDrawingPins(pin.id, drawing.pins[index - 1]!.id)}>↑</button>
+            <button type="button" className="tldPinsPanel__iconButton" title={t('Move pin down')} aria-label={t('Move pin down')} disabled={index === drawing.pins.length - 1} onClick={() => reorderDrawingPins(pin.id, drawing.pins[index + 1]!.id)}>↓</button>
+            <button type="button" className="tldPinsPanel__iconButton tldPinsPanel__connect" title={tooltip} aria-label={tooltip} aria-pressed={connected} disabled={!nextPin} onClick={() => {
+              const nextPin = drawing.pins[index + 1]
+              if (!nextPin) return
+              const exists = drawing.connections.some(([a, b]) => (a === pin.id && b === nextPin.id) || (a === nextPin.id && b === pin.id))
+              const connections = exists
+                ? drawing.connections.filter(([a, b]) => !((a === pin.id && b === nextPin.id) || (a === nextPin.id && b === pin.id)))
+                : [...drawing.connections, [pin.id, nextPin.id] as [number, number]]
+              commitDrawing({ ...drawing, connections })
+            }}>{connected ? '✓' : '↔'}</button>
+            <button type="button" className="tldPinsPanel__remove" title={t('Remove pin')} aria-label={t('Remove pin')} onClick={() => removeDrawingPin(pin.id)}>×</button>
+          </li>
+          )
+        })}
+      </ol>
+      )}
+      <div className="tldDrawingToolbar" role="group" aria-label={t('Drawing tools')}>
+        <button
+          type="button"
+          className="tldPinsPanel__add"
+          title={t(drawingTool === 'pin' ? 'Click map to place pin' : 'Add pin')}
+          aria-pressed={drawingTool === 'pin'}
+          onClick={() => {
+            const nextTool = drawingTool === 'pin' ? 'pan' : 'pin'
+            setDrawingTool(nextTool)
+            const image = activeImageRef.current
+            const rect = image?.getBoundingClientRect()
+            setPlacementPreview(nextTool === 'pin' && rect && rect.width > 0 && rect.height > 0 ? { x: 0.5, y: 0.5 } : null)
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.1 7-13a7 7 0 1 0-14 0c0 5.9 7 13 7 13Z" /><circle cx="12" cy="9" r="2.3" /><path d="M12 15v5m-2.5-2.5h5" /></svg>
+          <span>{t('Add pin')}</span>
+        </button>
+        {drawing.pins.length > 0 && <button type="button" className="tldPinsPanel__clear" title={t('Clear drawing')} onClick={clearDrawing}>{t('Clear drawing')}</button>}
+      </div>
+    </>
+  )
+
   const regions = useMemo(() => {
     if (!maps) return []
     return Object.keys(maps.regions).sort((a, b) => a.localeCompare(b))
@@ -858,10 +1248,6 @@ export default function MapPage() {
 
   /** Which region/transition groups are expanded in the sidebar (sub-maps visible). Default: collapsed. */
   const [openMenuGroups, setOpenMenuGroups] = useState<Set<string>>(() => readOpenMenuGroupsFromCookie())
-
-  useEffect(() => {
-    writeMapTypeToCookie(mapType)
-  }, [mapType])
 
   useEffect(() => {
     writeMenuCollapsedToCookie(menuCollapsed)
@@ -1156,7 +1542,7 @@ export default function MapPage() {
               key={option.id}
               type="button"
               className={mapType === option.id ? 'tldMenu__pill active' : 'tldMenu__pill'}
-              onClick={() => setMapType(option.id)}
+              onClick={() => changeMapType(option.id)}
               aria-pressed={mapType === option.id}
             >
               {t(option.title)}
@@ -1299,7 +1685,7 @@ export default function MapPage() {
       <nav className="tldTopBar__nav" aria-label={t("Top-level navigation")}>
         <NavLink
           end
-          className={({ isActive }) => (isActive || (inViewer && !isStartingSection) ? 'active' : '')}
+          className={({ isActive }) => (isActive || (inViewer && !isStartingSection) ? 'tldTopBar__maps active' : 'tldTopBar__maps')}
           to={href('/maps')}
         >{t("Maps")}</NavLink>
         <NavLink className={({ isActive }) => (isActive ? 'active' : '')} to={href('/starting-locations')}>{t("Starting locations")}</NavLink>
@@ -1360,9 +1746,6 @@ export default function MapPage() {
           {mapTopBar}
           {locale !== 'en' && <h1 className="tld-sr-only">{t('site.mapHeading', { name: t(viewerTitle) })}</h1>}
           <section className="tld__viewer" aria-label={t("Map viewer")}>
-            {showPlaceGuide && !placeGuideOpen && (
-              <button className="tldPlaceNameGuide__trigger" type="button" aria-expanded="false" onClick={() => setPlaceGuideOpen(true)}>{t('mapGuide.trigger')}</button>
-            )}
             {selectedMapUrl ? (
               <>
                 <div
@@ -1370,6 +1753,7 @@ export default function MapPage() {
                   className={[
                     dragging && !isDev ? 'tldViewer tldViewer--dragging' : 'tldViewer',
                     isDev ? 'tldViewer--dev' : '',
+                    drawingTool !== 'pan' ? 'tldViewer--drawing' : '',
                   ]
                     .filter(Boolean)
                     .join(' ')}
@@ -1380,34 +1764,80 @@ export default function MapPage() {
                   onPointerDown={onPointerDown}
                   onPointerMove={onPointerMove}
                   onPointerUp={onPointerUpOrCancel}
-                  onPointerCancel={onPointerUpOrCancel}
+                  onPointerCancel={event => onPointerUpOrCancel(event, true)}
+                  onPointerLeave={() => { if (drawingTool === 'pin') setPlacementPreview(null) }}
                 >
-                  <img
-                    key={`${selectedMapUrl}-${imageRetry}`}
-                    ref={viewerImgRef}
-                    src={selectedMapUrl}
-                    alt={t(viewerTitle)}
-                    draggable={false}
-                    onLoad={(event) => {
-                      setViewerImageSize({
-                        width: event.currentTarget.naturalWidth,
-                        height: event.currentTarget.naturalHeight,
-                      })
-                      setImageStatus('ready')
-                    }}
-                    onError={() => setImageStatus('error')}
+                  <div
+                    className="tldMapTransform"
                     style={{
-                      visibility: imageStatus === 'error' ? 'hidden' : undefined,
                       width: mobileViewerImageWidth === null ? undefined : `${mobileViewerImageWidth}px`,
                       maxWidth: mobileViewerImageWidth === null ? undefined : 'none',
-                      maxHeight: mobileViewerImageWidth === null ? undefined : 'none',
                       willChange: mobileViewerImageWidth === null ? undefined : 'auto',
                       transform: mobileViewerImageWidth === null
                         ? `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`
                         : `translate(${pan.x}px, ${pan.y}px)`,
                       transformOrigin: 'center center',
                     }}
-                  />
+                  >
+                    <img
+                      key={`${selectedMapUrl}-${imageRetry}`}
+                      ref={viewerImgRef}
+                      src={selectedMapUrl}
+                      alt={t(viewerTitle)}
+                      draggable={false}
+                      onLoad={(event) => {
+                        setViewerImageSize({
+                          width: event.currentTarget.naturalWidth,
+                          height: event.currentTarget.naturalHeight,
+                        })
+                        setImageStatus('ready')
+                      }}
+                      onError={() => setImageStatus('error')}
+                      style={{
+                        visibility: imageStatus === 'error' ? 'hidden' : undefined,
+                        width: mobileViewerImageWidth === null ? undefined : '100%',
+                        maxWidth: mobileViewerImageWidth === null ? undefined : 'none',
+                        maxHeight: mobileViewerImageWidth === null ? undefined : 'none',
+                        transform: 'none',
+                      }}
+                    />
+                    {drawing.pins.length > 0 || (drawingTool === 'pin' && drawingPositions.preview !== null) ? (
+                    <div className="tldDrawingOverlay" aria-label={t('Map drawing')}>
+                      <svg className="tldDrawingOverlay__lines" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                        {drawing.connections.map(([from, to]) => {
+                          const a = drawingPositions.pins.get(from)
+                          const b = drawingPositions.pins.get(to)
+                          return a && b ? <line key={`${from}-${to}`} x1={a.x * 1000} y1={a.y * 1000} x2={b.x * 1000} y2={b.y * 1000} /> : null
+                        })}
+                      </svg>
+                      {drawing.pins.map((pin, index) => {
+                        const position = drawingPositions.pins.get(pin.id)
+                        if (!position) return null
+                        return (
+                          <button
+                            key={pin.id}
+                            type="button"
+                            className={`tldDrawingPin${pin.label.trim() ? '' : ' tldDrawingPin--round'}`}
+                            style={{ left: `${position.x * 100}%`, top: `${position.y * 100}%` }}
+                            aria-label={t('Pin {number}: {label}', { number: String(index + 1), label: pin.label.trim() || t('Unlabeled') })}
+                            title={t('Pin {number}: {label}', { number: String(index + 1), label: pin.label.trim() || t('Unlabeled') })}
+                            onPointerDown={event => onPinPointerDown(event, pin)}
+                            onPointerMove={onPinPointerMove}
+                            onPointerUp={onPinPointerUp}
+                            onPointerCancel={event => onPinPointerUp(event, true)}
+                            onClick={event => { event.stopPropagation(); handlePinClick(pin, event) }}
+                          >
+                            <span>{index + 1}</span>
+                            {pin.label.trim() && <span className="tldDrawingPin__label">{pin.label}</span>}
+                          </button>
+                        )
+                      })}
+                      {drawingTool === 'pin' && drawingPositions.preview && (
+                        <span className="tldDrawingPin tldDrawingPin--round tldDrawingPin--preview" style={{ left: `${drawingPositions.preview.x * 100}%`, top: `${drawingPositions.preview.y * 100}%` }} aria-hidden="true">+</span>
+                      )}
+                    </div>
+                    ) : null}
+                  </div>
                   {isDev && (
                     <LinkRectTool
                       imageRef={viewerImgRef}
@@ -1438,23 +1868,24 @@ export default function MapPage() {
               </div>) : mapType === 'topographic' ? (<div className="tld__emptyViewer" role="status">
                 <p className="tld__emptyViewer-hint">{t("No topographic maps for new regions Hinterland created after October 2017.")}</p>
                 <div className="tld__emptyViewer-actions">
-                  <button type="button" className="tldMenu__pill" onClick={() => setMapType('pilgrim')}>{t("Use Pilgrim")}</button>
-                  <button type="button" className="tldMenu__pill" onClick={() => setMapType('interloper')}>{t("Use Interloper")}</button>
+                  <button type="button" className="tldMenu__pill" onClick={() => changeMapType('pilgrim')}>{t("Use Pilgrim")}</button>
+                  <button type="button" className="tldMenu__pill" onClick={() => changeMapType('interloper')}>{t("Use Interloper")}</button>
                 </div>
               </div>
             ) : (
               <p className="tld__missing">{t('viewer.unavailable', { variant: t(mapType) })}</p>
             )}
-            {showPlaceGuide && placeGuideOpen && (
-              <aside className="tldPlaceNameGuide" aria-label={t('mapGuide.title')}>
+            <div className="tldMapPanels">
+              {showPlaceGuide && (placeGuideOpen ? (
+                <aside className="tldPlaceNameGuide" aria-label={t('mapGuide.title')}>
                 <div className="tldPlaceNameGuide__heading">
                   <strong>{t('mapGuide.title')}</strong>
-                  <button type="button" aria-label={t('mapGuide.close')} onClick={() => setPlaceGuideOpen(false)}>×</button>
+                  <button type="button" title={t('mapGuide.close')} aria-label={t('mapGuide.close')} onClick={() => setPlaceGuideOpen(false)}>×</button>
                 </div>
                 <p className="tldPlaceNameGuide__intro">{t('site.mapIntro')}</p>
                 {locale !== 'en' && <div className="tldPlaceNameGuide__direction" role="group" aria-label={t('mapGuide.order')}>
-                  <button type="button" aria-pressed={placeNameOrder === 'en-local'} onClick={() => setPlaceNameOrder('en-local')}>{`EN → ${locale === 'zh-Hans' ? 'ZH' : locale.toUpperCase()}`}</button>
-                  <button type="button" aria-pressed={placeNameOrder === 'local-en'} onClick={() => setPlaceNameOrder('local-en')}>{`${locale === 'zh-Hans' ? 'ZH' : locale.toUpperCase()} → EN`}</button>
+                  <button type="button" title={`EN → ${locale === 'zh-Hans' ? 'ZH' : locale.toUpperCase()}`} aria-pressed={placeNameOrder === 'en-local'} onClick={() => setPlaceNameOrder('en-local')}>{`EN → ${locale === 'zh-Hans' ? 'ZH' : locale.toUpperCase()}`}</button>
+                  <button type="button" title={`${locale === 'zh-Hans' ? 'ZH' : locale.toUpperCase()} → EN`} aria-pressed={placeNameOrder === 'local-en'} onClick={() => setPlaceNameOrder('local-en')}>{`${locale === 'zh-Hans' ? 'ZH' : locale.toUpperCase()} → EN`}</button>
                 </div>}
                 <div className="tldPlaceNameGuide__tiers">
                   {([
@@ -1490,8 +1921,12 @@ export default function MapPage() {
                   ))}
                 </div>
                 <p className="tldPlaceNameGuide__note">{t('mapGuide.note')}</p>
-              </aside>
-            )}
+                </aside>
+              ) : (
+                <button className="tldPlaceNameGuide__trigger" type="button" title={t('mapGuide.trigger')} aria-expanded="false" onClick={() => setPlaceGuideOpen(true)}>{t('mapGuide.trigger').replace(/\s+/gu, '\n')}</button>
+              ))}
+              {pinsPanelOpen ? <aside className={`tldPinsPanel${drawing.pins.length === 0 ? ' tldPinsPanel--empty' : ''}`} aria-label={t('Pins')}>{pinsPanelContents}</aside> : <button className="tldPinsPanel__trigger" type="button" title={t('Open pins')} aria-label={t('Open pins')} aria-expanded="false" onClick={() => setPinsPanelOpen(true)}>{t('Pins').replace(/\s+/gu, '\n')}</button>}
+            </div>
           </section>
         </div>
       </main>
@@ -1515,6 +1950,7 @@ export default function MapPage() {
             className={[
               dragging && !isDev ? 'tldViewer tldViewer--dragging' : 'tldViewer',
               isDev ? 'tldViewer--dev' : '',
+              drawingTool !== 'pan' ? 'tldViewer--drawing' : '',
             ]
               .filter(Boolean)
               .join(' ')}
@@ -1526,6 +1962,7 @@ export default function MapPage() {
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUpOrCancel}
             onPointerCancel={onPointerUpOrCancel}
+            onPointerLeave={() => { if (drawingTool === 'pin') setPlacementPreview(null) }}
           >
             <div
               className="tldStartTransform"
@@ -1586,6 +2023,23 @@ export default function MapPage() {
                     })}
                   </svg>
                 )}
+                {drawing.pins.length > 0 || (drawingTool === 'pin' && drawingPositions.preview !== null) ? (
+                  <div className="tldDrawingOverlay tldDrawingOverlay--overview" aria-label={t('Map drawing')}>
+                    <svg className="tldDrawingOverlay__lines" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                      {drawing.connections.map(([from, to]) => {
+                        const a = drawingPositions.pins.get(from)
+                        const b = drawingPositions.pins.get(to)
+                        return a && b ? <line key={`${from}-${to}`} x1={a.x * 1000} y1={a.y * 1000} x2={b.x * 1000} y2={b.y * 1000} /> : null
+                      })}
+                    </svg>
+                    {drawing.pins.map((pin, index) => {
+                      const position = drawingPositions.pins.get(pin.id)
+                      if (!position) return null
+                      return <button key={pin.id} type="button" className={`tldDrawingPin${pin.label.trim() ? '' : ' tldDrawingPin--round'}`} style={{ left: `${position.x * 100}%`, top: `${position.y * 100}%` }} aria-label={t('Pin {number}: {label}', { number: String(index + 1), label: pin.label.trim() || t('Unlabeled') })} title={t('Pin {number}: {label}', { number: String(index + 1), label: pin.label.trim() || t('Unlabeled') })} onPointerDown={event => onPinPointerDown(event, pin)} onPointerMove={onPinPointerMove} onPointerUp={onPinPointerUp} onPointerCancel={event => onPinPointerUp(event, true)} onClick={event => { event.stopPropagation(); handlePinClick(pin, event) }}><span>{index + 1}</span>{pin.label.trim() && <span className="tldDrawingPin__label">{pin.label}</span>}</button>
+                    })}
+                    {drawingTool === 'pin' && drawingPositions.preview && <span className="tldDrawingPin tldDrawingPin--round tldDrawingPin--preview" style={{ left: `${drawingPositions.preview.x * 100}%`, top: `${drawingPositions.preview.y * 100}%` }} aria-hidden="true">+</span>}
+                  </div>
+                ) : null}
                 {isDev && (
                   <LinkRectTool
                     imageRef={startImgRef}
@@ -1599,6 +2053,9 @@ export default function MapPage() {
           </div>
           {mapControls}
           {showViewerHint && <p className="tldViewerHint">{t("Tap a region • pinch or use +/− to zoom • Fit to reset")}</p>}
+          <div className="tldMapPanels">
+            {pinsPanelOpen ? <aside className={`tldPinsPanel${drawing.pins.length === 0 ? ' tldPinsPanel--empty' : ''}`} aria-label={t('Pins')}>{pinsPanelContents}</aside> : <button className="tldPinsPanel__trigger" type="button" title={t('Open pins')} aria-label={t('Open pins')} aria-expanded="false" onClick={() => setPinsPanelOpen(true)}>{t('Pins').replace(/\s+/gu, '\n')}</button>}
+          </div>
         </section>
       </div>
     </main>

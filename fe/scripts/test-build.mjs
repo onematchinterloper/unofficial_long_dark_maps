@@ -2,6 +2,26 @@ import { locales, localePacks, directionPacks, localizedPath, unlocalizedPath, l
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { routeManifest } from './route-manifest.mjs'
+import { decodeDrawing, drawingFromSearch, encodeDrawing } from '../src/drawing-state.mjs'
+
+const drawingFixture = {
+  pins: [
+    { id: 1, x: 0.1234, y: 0.5678, label: 'Camp' },
+    { id: 2, x: 0.25, y: 0.5, label: '' },
+    { id: 3, x: 0.75, y: 0.9, label: 'Exit' },
+    { id: 4, x: 0.45, y: 0.3, label: 'Unconnected' },
+  ],
+  connections: [[1, 2], [2, 3]],
+}
+const encodedDrawing = encodeDrawing(drawingFixture)
+const decodedDrawing = decodeDrawing(encodedDrawing)
+assert.equal(decodedDrawing.error, null, 'valid drawings should decode')
+assert.deepEqual(decodedDrawing.drawing, drawingFixture, 'drawings should round-trip pins and branching segments')
+assert.equal(drawingFromSearch(`?dev=1&draw=${encodedDrawing}&mapType=interloper`).drawing.pins.length, 4,
+  'drawing parsing should preserve drawing payloads alongside other query parameters')
+assert.equal(decodeDrawing('not-base64!').error, 'invalid', 'malformed drawing data should be rejected safely')
+assert.equal(decodeDrawing(encodeDrawing({ pins: [{ id: 1, x: 1.1, y: 0.5, label: '' }], connections: [] })).error, 'invalid',
+  'invalid coordinates should be rejected')
 
 const maps = JSON.parse(readFileSync(new URL('../public/assets/js/maps.json', import.meta.url), 'utf8'))
 const routes = routeManifest(maps)
