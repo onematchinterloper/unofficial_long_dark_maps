@@ -1322,8 +1322,9 @@ export default function MapPage() {
     if (mapPath.length !== 1 && mapPath.length !== 2) return
     if (sortedLocationKeys(maps, mapPath[0]).length + sortedShortcutKeys(maps, mapPath[0]).length === 0) return
     setOpenMenuGroups((prev) => {
-      if (prev.has(mapPath[0]!)) return prev
-      const next = new Set(prev)
+      // Keep only the current route's parent group expanded across navigation.
+      const next = new Set<string>()
+      if (prev.has(mapPath[0]!) && prev.size === 1) return prev
       next.add(mapPath[0]!)
       return next
     })
